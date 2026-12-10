@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechMundo — Informática e tecnologia para kids</title>
+  <meta name="description" content="Escola de informática e tecnologia para crianças, teens e adultos. Cursos de programação, robótica, games, design e informática essencial com aula experimental gratuita.">
+  <meta name="theme-color" id="meta-theme" content="#faf7f1">
+  <meta property="og:title" content="TechMundo — Aprender tecnologia vira brincadeira">
+  <meta property="og:description" content="Cursos de programação, robótica, games e informática para todas as idades. Primeira aula experimental gratuita!">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Aplica o tema salvo antes da página pintar, evitando o "flash" claro.
+    (() => {
+      try {
+        const stored = localStorage.getItem("techmundo:theme") || "auto";
+        const pref = ["light", "dark", "auto"].includes(stored) ? stored : "auto";
+        const dark = pref === "dark" ||
+          (pref === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themePref = pref;
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.themePref = "auto";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header" id="topo">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="TechMundo — voltar ao início">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6a5cf5"/>
+              <stop offset="1" stop-color="#4f46e5"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#logoGrad)"/>
+          <path d="M19 17 13 24l6 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M29 17l6 7-6 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26 14 22 34" fill="none" stroke="#ffc63d" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          TechMundo
+          <span class="brand-sub">informática &amp; kids tech</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="menu-principal" aria-label="Navegação principal">
+        <ul>
+          <li><a href="#inicio" data-nav>Início</a></li>
+          <li><a href="#cursos" data-nav>Cursos</a></li>
+          <li><a href="#zona-kids" data-nav>Zona Kids</a></li>
+          <li><a href="#bots" data-nav>Bots</a></li>
+          <li><a href="#metodologia" data-nav>Metodologia</a></li>
+          <li><a href="#depoimentos" data-nav>Depoimentos</a></li>
+          <li><a href="#faq" data-nav>FAQ</a></li>
+        </ul>
+        <a class="btn btn-dark nav-cta" href="#matricula">Quero me matricular</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="settings-toggle" type="button" aria-label="Abrir configurações" aria-haspopup="dialog" aria-controls="settings-dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M4 7h9M18 7h2M4 17h2M10 17h10"/>
+            <circle cx="15.5" cy="7" r="2.2"/>
+            <circle cx="7.5" cy="17" r="2.2"/>
+          </svg>
+        </button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-reveal>
+          <p class="pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            Matrículas abertas para 2027 · turmas pequenas
+          </p>
+          <h1>Aprender tecnologia vira <span class="highlight">brincadeira</span>.</h1>
+          <p class="lead">Na TechMundo, os pequenos criam jogos e robôs enquanto aprendem de verdade — e os adultos dominam a informática com aulas práticas, do zero ao profissional.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#cursos">Explorar cursos</a>
+            <a class="btn btn-ghost btn-lg" href="#matricula">Agendar aula grátis</a>
+          </div>
+          <ul class="hero-stats">
+            <li><strong>12+</strong><span>anos de histórias</span></li>
+            <li><strong>+2.400</strong><span>alunos criando</span></li>
+            <li><strong>4,9★</strong><span>nota das famílias</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-art" data-reveal data-reveal-delay="120" aria-hidden="true">
+          <span class="blob blob-a"></span>
+          <span class="blob blob-b"></span>
+          <span class="blob blob-c"></span>
+
+          <span class="sticker sticker-scratch">🐱 Scratch</span>
+          <span class="sticker sticker-robot">🤖 Robótica</span>
+          <span class="sticker sticker-python">🐍 Python</span>
+
+          <div class="code-window">
+            <div class="window-bar">
+              <span class="window-dot dot-red"></span>
+              <span class="window-dot dot-yellow"></span>
+              <span class="window-dot dot-green"></span>
+              <span class="window-url">🔒 techmundo.com.br/kids</span>
+            </div>
+            <div class="code-body">
+              <div class="code-line"><span class="tok-k">const</span> <span class="tok-f">aluno</span> = {</div>
+              <div class="code-line">  <span class="tok-f">nome</span>: <span class="tok-s">"você"</span>,</div>
+              <div class="code-line">  <span class="tok-f">curiosidade</span>: <span class="tok-s">"infinita"</span>,</div>
+              <div class="code-line">  <span class="tok-f">superpoder</span>: <span class="tok-s">"criar"</span></div>
+              <div class="code-line">};</div>
+              <div class="code-line"> </div>
+              <div class="code-line"><span class="tok-k">while</span> (aluno.curiosidade) {</div>
+              <div class="code-line">  <span class="tok-f">aprender</span>();</div>
+              <div class="code-line">  <span class="tok-f">criar</span>();</div>
+              <div class="code-line">  <span class="tok-f">seDivertir</span>();</div>
+              <div class="code-line">}</div>
+              <div class="code-line"> </div>
+              <div class="code-line"><span class="tok-c">// próxima missão: 🚀</span><span class="code-cursor"></span></div>
+            </div>
+          </div>
+
+          <svg class="robot" viewBox="0 0 160 180" role="presentation" focusable="false">
+            <defs>
+              <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8b76ff"/>
+                <stop offset="1" stop-color="#4f46e5"/>
+              </linearGradient>
+              <linearGradient id="robotFace" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#141a33"/>
+                <stop offset="1" stop-color="#28305a"/>
+              </linearGradient>
+            </defs>
+            <line x1="80" y1="36" x2="80" y2="18" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="80" cy="13" r="8" fill="#ffc63d"/>
+            <rect x="8" y="62" width="14" height="34" rx="7" fill="#ffc63d"/>
+            <rect x="138" y="62" width="14" height="34" rx="7" fill="#ffc63d"/>
+            <rect x="20" y="30" width="120" height="96" rx="30" fill="url(#robotBody)"/>
+            <rect x="38" y="50" width="84" height="56" rx="18" fill="url(#robotFace)"/>
+            <circle cx="62" cy="74" r="7" fill="#7ef7e4"/>
+            <circle cx="98" cy="74" r="7" fill="#7ef7e4"/>
+            <path d="M66 91q14 11 28 0" fill="none" stroke="#7ef7e4" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="47" cy="89" r="4" fill="#ff8fb8" opacity=".7"/>
+            <circle cx="113" cy="89" r="4" fill="#ff8fb8" opacity=".7"/>
+            <rect x="44" y="126" width="72" height="34" rx="16" fill="url(#robotBody)"/>
+            <circle cx="80" cy="143" r="6" fill="#ffc63d"/>
+            <rect x="26" y="132" width="14" height="9" rx="4.5" fill="#8b76ff"/>
+            <rect x="120" y="132" width="14" height="9" rx="4.5" fill="#8b76ff"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="tech-strip" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>Programação</span><span class="marquee-star">✦</span>
+            <span>Robótica</span><span class="marquee-star">✦</span>
+            <span>Games</span><span class="marquee-star">✦</span>
+            <span>Scratch</span><span class="marquee-star">✦</span>
+            <span>HTML &amp; CSS</span><span class="marquee-star">✦</span>
+            <span>Python</span><span class="marquee-star">✦</span>
+            <span>Design</span><span class="marquee-star">✦</span>
+            <span>Excel</span><span class="marquee-star">✦</span>
+            <span>IA para kids</span><span class="marquee-star">✦</span>
+            <span>Canva</span><span class="marquee-star">✦</span>
+          </div>
+          <div class="marquee-group">
+            <span>Programação</span><span class="marquee-star">✦</span>
+            <span>Robótica</span><span class="marquee-star">✦</span>
+            <span>Games</span><span class="marquee-star">✦</span>
+            <span>Scratch</span><span class="marquee-star">✦</span>
+            <span>HTML &amp; CSS</span><span class="marquee-star">✦</span>
+            <span>Python</span><span class="marquee-star">✦</span>
+            <span>Design</span><span class="marquee-star">✦</span>
+            <span>Excel</span><span class="marquee-star">✦</span>
+            <span>IA para kids</span><span class="marquee-star">✦</span>
+            <span>Canva</span><span class="marquee-star">✦</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CURSOS ===================== -->
+    <section class="section" id="cursos">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">Trilhas TechMundo</p>
+          <h2>Um curso para cada fase da curiosidade.</h2>
+          <p>Turmas pequenas, professores que amam ensinar e projetos que dão orgulho de mostrar em casa.</p>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card accent-yellow" data-reveal>
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">🧩</span>
+              <span class="badge">6 a 9 anos</span>
+            </div>
+            <h3>Tech Kids</h3>
+            <p>Primeiros passos no mundo digital com muita brincadeira, lógica e descobertas.</p>
+            <ul class="course-list">
+              <li>Jogos em blocos (ScratchJr)</li>
+              <li>Robótica com sucata</li>
+              <li>Criatividade digital</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 1h por semana</span>
+              <span>🌱 Iniciante</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card accent-indigo" data-reveal data-reveal-delay="80">
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">🎮</span>
+              <span class="badge">10 a 14 anos</span>
+            </div>
+            <h3>Code Kids</h3>
+            <p>A turma que cria jogos 2D e sites divertidos aprendendo lógica de verdade.</p>
+            <ul class="course-list">
+              <li>Games no Scratch</li>
+              <li>HTML, CSS e primeiros scripts</li>
+              <li>Projetos em equipe</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 1h30 por semana</span>
+              <span>🚀 Iniciante ao intermediário</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card accent-teal" data-reveal data-reveal-delay="160">
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">🤖</span>
+              <span class="badge">8 a 13 anos</span>
+            </div>
+            <h3>Robótica &amp; Maker</h3>
+            <p>Montar, programar e ver o robô andar. Cada aula é uma engenhoca nova.</p>
+            <ul class="course-list">
+              <li>Circuitos e sensores</li>
+              <li>Robôs com blocos de código</li>
+              <li>Desafios em equipe</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 1h30 por semana</span>
+              <span>🛠 Mão na massa</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card accent-violet" data-reveal>
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">🚀</span>
+              <span class="badge">14 a 17 anos</span>
+            </div>
+            <h3>Teen Dev</h3>
+            <p>Do primeiro código ao portfólio: uma ponte entre a escola e o futuro profissional.</p>
+            <ul class="course-list">
+              <li>Python do zero</li>
+              <li>Sites responsivos</li>
+              <li>Portfólio de projetos</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 2h por semana</span>
+              <span>💼 Preparação profissional</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card accent-coral" data-reveal data-reveal-delay="80">
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">🎨</span>
+              <span class="badge">12+ anos</span>
+            </div>
+            <h3>Design &amp; IA</h3>
+            <p>Para quem quer criar conteúdo bonito, editar vídeos e brincar com inteligência artificial.</p>
+            <ul class="course-list">
+              <li>Canva e identidade visual</li>
+              <li>Edição de vídeo</li>
+              <li>IA criativa com responsabilidade</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 1h30 por semana</span>
+              <span>✨ Trilha criativa</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card accent-sky" data-reveal data-reveal-delay="160">
+            <div class="course-top">
+              <span class="course-icon" aria-hidden="true">💻</span>
+              <span class="badge">18+ e melhor idade</span>
+            </div>
+            <h3>Informática Essencial</h3>
+            <p>Domine o computador sem medo: do ligar e desligar às planilhas que impressionam.</p>
+            <ul class="course-list">
+              <li>Windows e organização de arquivos</li>
+              <li>Word, Excel e PowerPoint</li>
+              <li>Internet segura e currículo</li>
+            </ul>
+            <div class="course-meta">
+              <span>⏱ 2h por semana</span>
+              <span>🤝 Do absoluto zero</span>
+            </div>
+            <a class="course-link" href="#matricula">Quero essa trilha <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ZONA KIDS ===================== -->
+    <section class="section" id="zona-kids">
+      <div class="container">
+        <div class="zona-panel" data-reveal>
+          <span class="zona-float zona-float-1" aria-hidden="true">⭐</span>
+          <span class="zona-float zona-float-2" aria-hidden="true">🚀</span>
+
+          <div class="zona-copy">
+            <p class="kicker kicker-light">Zona kids</p>
+            <h2>Qual é o seu superpoder tech?</h2>
+            <p>Três perguntinhas rápidas (e zero provas) para descobrir qual aventura combina com você. Não existe resposta errada — prometido.</p>
+            <ul class="zona-badges">
+              <li>🎮 3 perguntinhas</li>
+              <li>⚡ 30 segundos</li>
+              <li>🏆 Resultado na hora</li>
+            </ul>
+          </div>
+
+          <div class="quiz-card" id="quiz">
+            <div class="quiz-top">
+              <span class="quiz-label">Mini quiz</span>
+              <span class="quiz-count" id="quiz-count">Pergunta 1 de 3</span>
+            </div>
+            <div class="quiz-progress" id="quiz-progress" aria-hidden="true">
+              <span class="is-active"></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div id="quiz-question-view" aria-live="polite">
+              <h3 class="quiz-question" id="quiz-question">O que você mais gosta de fazer no computador?</h3>
+              <div class="quiz-options" id="quiz-options">
+                <button class="quiz-option" type="button" data-tag="games">
+                  <span class="opt-key" aria-hidden="true">A</span>
+                  <span>Criar jogos e personagens</span>
+                </button>
+                <button class="quiz-option" type="button" data-tag="robot">
+                  <span class="opt-key" aria-hidden="true">B</span>
+                  <span>Montar robôs e engenhocas</span>
+                </button>
+                <button class="quiz-option" type="button" data-tag="design">
+                  <span class="opt-key" aria-hidden="true">C</span>
+                  <span>Desenhar, editar vídeos e memes</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-result" id="quiz-result-view" aria-live="polite" hidden>
+              <div class="result-emoji" id="quiz-result-emoji" aria-hidden="true">🎮</div>
+              <h3 class="result-title" id="quiz-result-title" tabindex="-1">Super Dev de Games</h3>
+              <p class="result-text" id="quiz-result-text"></p>
+              <span class="result-chip" id="quiz-result-course"></span>
+              <div class="result-actions">
+                <a class="btn btn-primary" href="#matricula" id="quiz-result-cta">Quero aprender isso</a>
+                <button class="btn btn-ghost" type="button" id="quiz-restart">Jogar de novo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BOTS / IA ===================== -->
+    <section class="section bots-section" id="bots">
+      <div class="container">
+        <div class="bots-shell" data-reveal>
+          <div class="bots-intro">
+            <div class="bots-mascot">
+              <span class="bots-spark bots-spark-1" aria-hidden="true">✦</span>
+              <span class="bots-spark bots-spark-2" aria-hidden="true">✦</span>
+              <span class="bots-spark bots-spark-3" aria-hidden="true">✦</span>
+              <div class="bots-mascot-frame">
+                <img src="assets/lyra-pixel.svg" alt="Lyra, a robôzinha de pixel art da TechMundo" width="160" height="160">
+              </div>
+              <span class="bots-online"><span aria-hidden="true"></span> online agora</span>
+            </div>
+
+            <div class="bots-intro-copy">
+              <p class="kicker">Bots TechMundo</p>
+              <h2>Uma nova amiga para falar de <span class="text-gradient">tecnologia</span>.</h2>
+              <div class="lyra-bubble">
+                <strong>Oi! Eu sou a Lyra, a IA da TechMundo. 🤖</strong>
+                <p>Fui criada para responder qualquer pergunta: cursos, ciência, matemática, curiosidades — e até contar piadas. Qualquer aluno pode conversar comigo, é só mandar a primeira pergunta!</p>
+              </div>
+              <ul class="bots-features">
+                <li>💬 Respostas na hora</li>
+                <li>🎓 Feita para alunos</li>
+                <li>🛡 Ambiente fictício e seguro</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bots-tabs" role="tablist" aria-label="Área dos bots">
+            <button class="bots-tab" id="tab-chat" type="button" role="tab" aria-selected="true" aria-controls="panel-chat">
+              <span aria-hidden="true">💬</span> Conversar
+            </button>
+            <button class="bots-tab" id="tab-avatares" type="button" role="tab" aria-selected="false" aria-controls="panel-avatares" tabindex="-1">
+              <span aria-hidden="true">🧑‍🚀</span> Avatares <span class="tab-count">2</span>
+            </button>
+          </div>
+
+          <div class="bots-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+            <div class="chat-card">
+              <div class="chat-head">
+                <img class="chat-avatar" id="chat-persona-avatar" src="assets/lyra-pixel.svg" alt="" width="48" height="48">
+                <div class="chat-persona">
+                  <strong id="chat-persona-name">Lyra</strong>
+                  <span id="chat-persona-role">IA da TechMundo · responde na hora</span>
+                </div>
+                <span class="chat-status"><span aria-hidden="true"></span> online</span>
+              </div>
+
+              <div class="avatar-terminal" id="avatar-terminal" aria-label="Terminal secreto do avatar" hidden>
+                <div class="avatar-terminal-bar">
+                  <span class="avatar-terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="avatar-terminal-title" id="avatar-terminal-title">aluno@techmundo:~$</span>
+                  <button class="avatar-terminal-close" id="avatar-terminal-close" type="button" aria-label="Fechar terminal">×</button>
+                </div>
+                <div class="avatar-terminal-screen">
+                  <canvas class="avatar-terminal-canvas" id="avatar-terminal-canvas" width="640" height="400" aria-hidden="true" hidden></canvas>
+                  <pre class="avatar-terminal-output" id="avatar-terminal-output"></pre>
+                  <div class="avatar-terminal-progress" id="avatar-terminal-progress" aria-hidden="true" hidden><span></span></div>
+                </div>
+              </div>
+
+              <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Lyra"></div>
+
+              <div class="chat-typing" id="chat-typing" hidden>
+                <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="chat-typing-label">Lyra está digitando…</span>
+              </div>
+
+              <div class="chat-suggestions" id="chat-suggestions" aria-label="Perguntas sugeridas"></div>
+
+              <form class="chat-form" id="chat-form">
+                <label class="sr-only" for="chat-input">Escreva sua mensagem para a Lyra</label>
+                <input id="chat-input" name="mensagem" type="text" maxlength="240" autocomplete="off" placeholder="Pergunte qualquer coisa…">
+                <button class="chat-send" type="submit" aria-label="Enviar mensagem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.8 18-3.7-7.5L3 9.8 21 3Z"/></svg>
+                </button>
+              </form>
+              <p class="chat-note">Este chat é uma demonstração fictícia. Não compartilhe dados pessoais reais. 💜<br><span class="chat-note-tip">Dica: digite <code>cmatrix</code>, <code>neofetch</code>, <code>sl</code> ou <code>ipconfig</code> e veja o avatar abrir um terminal secreto.</span></p>
+            </div>
+
+            <aside class="chat-aside">
+              <h3>Pergunte o que quiser</h3>
+              <ul>
+                <li><span aria-hidden="true">🎓</span> Cursos, idades e trilhas</li>
+                <li><span aria-hidden="true">💻</span> Programação, games e robótica</li>
+                <li><span aria-hidden="true">🔬</span> Ciência, curiosidades e contas</li>
+                <li><span aria-hidden="true">📅</span> Aula experimental e contato</li>
+              </ul>
+
+              <div class="chat-secrets">
+                <h4>🕹️ Segredos do terminal</h4>
+                <p>Digite um comando e o avatar abre uma janelinha de terminal:</p>
+                <div class="chat-secret-chips">
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="cmatrix">cmatrix</button>
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="neofetch">neofetch</button>
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="sl">sl</button>
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="htop">htop</button>
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="ipconfig">ipconfig</button>
+                  <button class="chat-chip chat-secret-chip" type="button" data-command="notepad">notepad</button>
+                </div>
+              </div>
+
+              <a class="btn btn-primary btn-block" href="#matricula" id="chat-cta">Quero aula experimental</a>
+              <p class="chat-aside-note">Prefere falar com uma pessoa? <a href="https://wa.me/5511999990000" target="_blank" rel="noopener">Chama no WhatsApp</a>.</p>
+            </aside>
+          </div>
+
+          <div class="bots-panel" id="panel-avatares" role="tabpanel" aria-labelledby="tab-avatares" hidden>
+            <div class="avatars-head">
+              <div>
+                <h3>Escolha com quem conversar</h3>
+                <p>Cada avatar tem um jeito diferente de ajudar. A Lyra é a IA oficial; o Prof. Fernando é nosso convidado especial.</p>
+              </div>
+              <span class="avatars-badge">2 avatares</span>
+            </div>
+
+            <div class="avatars-grid">
+              <article class="avatar-card is-active" data-avatar="lyra">
+                <div class="avatar-art avatar-art-lyra">
+                  <img src="assets/lyra-pixel.svg" alt="Lyra em pixel art" width="120" height="120">
+                </div>
+                <span class="avatar-tag">IA oficial</span>
+                <h3>Lyra</h3>
+                <p>A robôzinha que adora explicar tecnologia e contar piadas. Responde sobre cursos, idades e tudo do mundo tech.</p>
+                <button class="btn btn-ghost btn-block avatar-pick" type="button" data-persona="lyra">Conversar com a Lyra</button>
+              </article>
+
+              <article class="avatar-card" data-avatar="fernando">
+                <div class="avatar-art avatar-art-fernando">
+                  <img src="assets/fernando-pixel.svg" alt="Fernando Padova em pixel art, com cabelo preto com mechas brancas, barba branca e camisa azul-escura escrita UniFecaf" width="120" height="120">
+                </div>
+                <span class="avatar-tag">Professor convidado</span>
+                <h3>Fernando Padova</h3>
+                <p>Professor de tecnologia e parceiro UniFecaf. Fala sobre carreira em TI, estudos e como dar os primeiros passos.</p>
+                <button class="btn btn-ghost btn-block avatar-pick" type="button" data-persona="fernando">Conversar com Fernando</button>
+              </article>
+
+              <div class="avatar-card avatar-card-soon">
+                <div class="avatar-art avatar-art-soon" aria-hidden="true">+</div>
+                <span class="avatar-tag">Em breve</span>
+                <h3>Seu avatar aqui</h3>
+                <p>Estamos preparando um editor para cada aluno criar o próprio personagem em pixel art.</p>
+                <span class="avatar-soon-note">Fica de olho 👀</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== METODOLOGIA ===================== -->
+    <section class="section" id="metodologia">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">Metodologia</p>
+          <h2>Aprender fazendo (e se divertindo).</h2>
+          <p>Nada de aula expositiva sem fim. Cada encontro tem mão na massa, criação e uma pitada de desafio.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">01</span>
+            <h3>Aula experimental</h3>
+            <p>O aluno conhece a escola, o professor e faz uma atividade de verdade. Sem compromisso e sem susto.</p>
+          </article>
+          <article class="step" data-reveal data-reveal-delay="80">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h3>Trilha sob medida</h3>
+            <p>Turmas por idade e nível, com no máximo 8 alunos. Cada um avança no seu próprio ritmo.</p>
+          </article>
+          <article class="step" data-reveal data-reveal-delay="160">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h3>Projetos de verdade</h3>
+            <p>A cada módulo, um projeto novo: jogo, site, robô, planilha ou vídeo. Aprender fica tangível.</p>
+          </article>
+          <article class="step" data-reveal data-reveal-delay="240">
+            <span class="step-num" aria-hidden="true">04</span>
+            <h3>Mostra TechMundo</h3>
+            <p>No fim do semestre, as famílias vêm ver a criação dos alunos. Prepare o orgulho e o celular pra filmar.</p>
+          </article>
+        </div>
+
+        <div class="chips-row" data-reveal>
+          <span class="chip">👥 Turmas de até 8 alunos</span>
+          <span class="chip">🛠 100% prática</span>
+          <span class="chip">📜 Certificado a cada trilha</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DEPOIMENTOS ===================== -->
+    <section class="section section-tint" id="depoimentos">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">Quem vive a TechMundo</p>
+          <h2>Histórias que nos fazem seguir ensinando.</h2>
+          <p>Pais, alunos e avós contam como a tecnologia virou assunto de família.</p>
+        </div>
+
+        <div class="testimonials">
+          <figure class="testimonial" data-reveal>
+            <div class="stars" aria-label="Avaliação: 5 de 5 estrelas">★★★★★</div>
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <blockquote>Meu filho de 8 anos chegou em casa falando que queria “programar um robô que desvia de obstáculos”. Hoje ele já criou três jogos. A TechMundo transformou tempo de tela em tempo de criação.</blockquote>
+            <figcaption class="person">
+              <span class="avatar avatar-coral" aria-hidden="true">CR</span>
+              <span class="person-info">
+                <strong>Camila R.</strong>
+                <span>mãe do Theo, 8 anos</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure class="testimonial" data-reveal data-reveal-delay="100">
+            <div class="stars" aria-label="Avaliação: 5 de 5 estrelas">★★★★★</div>
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <blockquote>Eu tinha medo de computador e hoje faço planilhas no Excel que impressionam no trabalho. As aulas são calmas e ninguém tem vergonha de perguntar. Já indiquei para três amigas.</blockquote>
+            <figcaption class="person">
+              <span class="avatar avatar-teal" aria-hidden="true">MA</span>
+              <span class="person-info">
+                <strong>Dona Marli, 62</strong>
+                <span>aluna de Informática Essencial</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure class="testimonial" data-reveal data-reveal-delay="200">
+            <div class="stars" aria-label="Avaliação: 5 de 5 estrelas">★★★★★</div>
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <blockquote>O melhor é a mostra de projetos. Ver a Alice apresentando o jogo dela para todo mundo foi emocionante demais. A escola ensina muito mais do que tecnologia: ensina confiança.</blockquote>
+            <figcaption class="person">
+              <span class="avatar avatar-violet" aria-hidden="true">RS</span>
+              <span class="person-info">
+                <strong>Rodrigo S.</strong>
+                <span>pai da Alice, 11 anos</span>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FAQ ===================== -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">Dúvidas frequentes</p>
+          <h2>Tudo o que os pais (e os alunos) perguntam.</h2>
+          <p>Se a sua pergunta não estiver aqui, chama no WhatsApp — a gente responde rapidinho.</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item" data-reveal>
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-q-1">
+                Meu filho nunca usou um computador. Tem problema?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-1" role="region" aria-labelledby="faq-q-1">
+              <div class="faq-a-inner">
+                <p>Nenhum! As trilhas kids começam do absoluto zero: mouse, teclado, lógica e muita brincadeira. O único pré-requisito é a curiosidade — o resto a gente ensina com carinho.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-reveal data-reveal-delay="60">
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-q-2">
+                A partir de qual idade posso matricular?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-2" role="region" aria-labelledby="faq-q-2">
+              <div class="faq-a-inner">
+                <p>As turmas kids recebem crianças a partir de 6 anos. Para teens, temos trilhas dos 10 aos 17 anos. E os adultos — inclusive a melhor idade — são muito bem-vindos na Informática Essencial.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-reveal data-reveal-delay="120">
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-q-3">
+                Preciso levar computador ou material?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-3" role="region" aria-labelledby="faq-q-3">
+              <div class="faq-a-inner">
+                <p>Não. A escola oferece computadores, kits de robótica, materiais de arte e tudo o que a aula precisar. É só chegar com vontade de criar (e uma garrafinha de água, sempre bom).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-reveal data-reveal-delay="180">
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-q-4">
+                Como funciona a aula experimental?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-4" role="region" aria-labelledby="faq-q-4">
+              <div class="faq-a-inner">
+                <p>É gratuita, dura cerca de 1 hora e acontece junto com a turma de verdade. O aluno participa da atividade e as famílias conhecem o espaço, os professores e tiram todas as dúvidas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-reveal data-reveal-delay="240">
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-q-5">
+                Qual a frequência e a duração das aulas?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-5" role="region" aria-labelledby="faq-q-5">
+              <div class="faq-a-inner">
+                <p>Os encontros são semanais, de 1h a 2h conforme a trilha, em turmas pequenas de até 8 alunos. Temos horários de manhã, tarde e também no sábado.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-reveal data-reveal-delay="300">
+            <h3 class="faq-heading">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-6" id="faq-q-6">
+                Vocês emitem certificado? E formas de pagamento?
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-6" role="region" aria-labelledby="faq-q-6">
+              <div class="faq-a-inner">
+                <p>Sim! Cada trilha concluída rende certificado, além do portfólio de projetos que o aluno constrói pelo caminho. Aceitamos Pix, cartão em até 12x e boleto — irmãos e indicações têm desconto especial.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MATRÍCULA ===================== -->
+    <section class="section signup-section" id="matricula">
+      <div class="container">
+        <div class="signup-panel" data-reveal>
+          <div class="signup-copy">
+            <p class="kicker kicker-light">Vem pra TechMundo</p>
+            <h2>Sua próxima aventura começa com um “oi”.</h2>
+            <p>Preencha o formulário e nossa equipe chama no WhatsApp para combinar a aula experimental gratuita. Sem compromisso e sem letras miúdas.</p>
+
+            <ul class="contact-list">
+              <li>
+                <span class="contact-icon" aria-hidden="true">💬</span>
+                <span class="contact-text"><strong>WhatsApp</strong><span>(11) 99999-0000</span></span>
+              </li>
+              <li>
+                <span class="contact-icon" aria-hidden="true">✉️</span>
+                <span class="contact-text"><strong>E-mail</strong><span>oi@techmundo.com.br</span></span>
+              </li>
+              <li>
+                <span class="contact-icon" aria-hidden="true">📍</span>
+                <span class="contact-text"><strong>Onde estamos</strong><span>Rua das Descobertas, 123 — Centro, São Paulo/SP</span></span>
+              </li>
+              <li>
+                <span class="contact-icon" aria-hidden="true">🕒</span>
+                <span class="contact-text"><strong>Horários</strong><span>Seg a sex, 9h às 20h · Sáb, 9h às 13h</span></span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="form-card">
+            <h3>Agende a aula experimental</h3>
+            <p class="form-sub">É gratuita e leva menos de 1 minuto para preencher.</p>
+
+            <form id="form-matricula" novalidate>
+              <div class="field">
+                <label for="nome">Nome do aluno ou responsável <span class="req" aria-hidden="true">*</span></label>
+                <input id="nome" name="nome" type="text" placeholder="Como podemos te chamar?" autocomplete="name" required aria-describedby="erro-nome">
+                <p class="field-error" id="erro-nome"></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="whatsapp">WhatsApp <span class="req" aria-hidden="true">*</span></label>
+                  <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="tel" required aria-describedby="erro-whatsapp">
+                  <p class="field-error" id="erro-whatsapp"></p>
+                </div>
+                <div class="field">
+                  <label for="faixa">Idade do aluno <span class="req" aria-hidden="true">*</span></label>
+                  <select id="faixa" name="faixa" required aria-describedby="erro-faixa">
+                    <option value="" selected disabled>Selecione</option>
+                    <option value="6-9">6 a 9 anos</option>
+                    <option value="10-14">10 a 14 anos</option>
+                    <option value="14-17">14 a 17 anos</option>
+                    <option value="18+">18 anos ou mais</option>
+                  </select>
+                  <p class="field-error" id="erro-faixa"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="curso">Curso de interesse</label>
+                <select id="curso" name="curso">
+                  <option value="">Ainda não sei</option>
+                  <option value="tech-kids">Tech Kids</option>
+                  <option value="code-kids">Code Kids</option>
+                  <option value="robotica-maker">Robótica &amp; Maker</option>
+                  <option value="teen-dev">Teen Dev</option>
+                  <option value="design-ia">Design &amp; IA</option>
+                  <option value="informatica-essencial">Informática Essencial</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="mensagem">Mensagem <span class="opt">(opcional)</span></label>
+                <textarea id="mensagem" name="mensagem" rows="3" placeholder="Conte um pouquinho sobre o aluno..."></textarea>
+              </div>
+
+              <button class="btn btn-primary btn-block" type="submit" id="form-submit">Quero aula experimental grátis ✨</button>
+              <p class="form-note">Ao enviar, você autoriza nosso contato por WhatsApp e e-mail. Respondemos em até 1 dia útil 💬</p>
+            </form>
+
+            <div class="form-success" id="form-success" hidden>
+              <div class="success-icon" aria-hidden="true">✓</div>
+              <h3 id="success-title" tabindex="-1">Recebemos seu interesse! 🎉</h3>
+              <p>Em breve, nossa equipe vai chamar você no WhatsApp para combinar a aula experimental gratuita. Enquanto isso, dá uma passadinha na <a href="#zona-kids">Zona Kids</a>.</p>
+              <button class="btn btn-ghost" type="button" id="form-again">Enviar outra inscrição</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand brand-footer" href="#inicio" aria-label="TechMundo — voltar ao início">
+            <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <rect width="48" height="48" rx="14" fill="#4f46e5"/>
+              <path d="M19 17 13 24l6 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M29 17l6 7-6 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M26 14 22 34" fill="none" stroke="#ffc63d" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+            <span class="brand-text">
+              TechMundo
+              <span class="brand-sub">informática &amp; kids tech</span>
+            </span>
+          </a>
+          <p>Tecnologia com afeto, do primeiro clique ao primeiro projeto. Aqui, curiosidade vira superpoder.</p>
+          <div class="socials">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram (link de exemplo)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube (link de exemplo)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a href="https://wa.me/5511999990000" target="_blank" rel="noopener" aria-label="WhatsApp (link de exemplo)">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.22 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.24.25-.4.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.39 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Explorar</h4>
+          <ul>
+            <li><a href="#cursos">Nossos cursos</a></li>
+            <li><a href="#zona-kids">Zona Kids</a></li>
+            <li><a href="#bots">Bots &amp; avatares</a></li>
+            <li><a href="#metodologia">Metodologia</a></li>
+            <li><a href="#depoimentos">Depoimentos</a></li>
+            <li><a href="#faq">Dúvidas frequentes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Contato</h4>
+          <ul>
+            <li><a href="https://wa.me/5511999990000" target="_blank" rel="noopener">(11) 99999-0000</a></li>
+            <li><a href="mailto:oi@techmundo.com.br">oi@techmundo.com.br</a></li>
+            <li><a href="#matricula">Rua das Descobertas, 123</a></li>
+            <li><a href="#matricula">Centro — São Paulo/SP</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Horários</h4>
+          <div class="footer-hours">
+            <p><strong>Segunda a sexta</strong><br>9h às 20h</p>
+            <p><strong>Sábado</strong><br>9h às 13h</p>
+            <p class="footer-highlight">Aula experimental gratuita: agende pelo formulário.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span id="ano">2026</span> TechMundo. Feito com 💜, café e curiosidade.</p>
+        <p class="footer-disclaimer">Conteúdo fictício para fins de demonstração.</p>
+      </div>
+    </div>
+  </footer>
+
+  <a class="whatsapp-fab" href="https://wa.me/5511999990000?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20as%20aulas%20da%20TechMundo." target="_blank" rel="noopener" aria-label="Falar com a TechMundo no WhatsApp (link de exemplo)">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.22 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.24.25-.4.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.39 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+  </a>
+
+  <button class="to-top" type="button" aria-label="Voltar ao topo">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <!-- ===================== CONFIGURAÇÕES ===================== -->
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <div>
+        <p class="kicker">Configurações</p>
+        <h2 id="settings-title">Do seu jeito.</h2>
+        <p class="settings-sub">Escolha o tema e ajuste as animações. Suas preferências ficam salvas neste navegador.</p>
+      </div>
+      <button class="settings-close" type="button" data-close-settings aria-label="Fechar configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <fieldset class="settings-group theme-fieldset">
+      <legend>Tema do site</legend>
+      <div class="theme-grid">
+        <label class="theme-option">
+          <input type="radio" name="tema" value="light">
+          <span class="theme-preview theme-preview-light" aria-hidden="true">
+            <span class="preview-bar"></span>
+            <span class="preview-card"></span>
+          </span>
+          <span class="theme-name">Claro</span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </label>
+
+        <label class="theme-option">
+          <input type="radio" name="tema" value="dark">
+          <span class="theme-preview theme-preview-dark" aria-hidden="true">
+            <span class="preview-bar"></span>
+            <span class="preview-card"></span>
+          </span>
+          <span class="theme-name">Escuro</span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </label>
+
+        <label class="theme-option">
+          <input type="radio" name="tema" value="auto">
+          <span class="theme-preview theme-preview-auto" aria-hidden="true">
+            <span class="preview-bar"></span>
+            <span class="preview-card"></span>
+          </span>
+          <span class="theme-name">Automático</span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="settings-group">
+      <h3>Animações</h3>
+      <label class="switch-row" for="motion-toggle">
+        <span class="switch-copy">
+          <strong>Reduzir animações</strong>
+          <span>Deixa o site mais calmo, sem movimentos.</span>
+        </span>
+        <span class="switch">
+          <input type="checkbox" id="motion-toggle">
+          <span class="switch-track" aria-hidden="true"><span></span></span>
+        </span>
+      </label>
+    </div>
+
+    <div class="settings-actions">
+      <button class="btn btn-ghost" type="button" id="settings-reset">Restaurar padrão</button>
+      <button class="btn btn-primary" type="button" data-close-settings>Pronto</button>
+    </div>
+    <p class="settings-note">No modo automático, o tema acompanha a configuração do seu dispositivo.</p>
+  </dialog>
+
+</body>
+</html>
