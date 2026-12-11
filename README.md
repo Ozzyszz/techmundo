@@ -1,11 +1,14 @@
-# TechMundo — site de exemplo
+# UniFECAF Sorriso/MT — página promocional
 
-Site institucional fictício para uma escola de informática e tecnologia para kids, teens e adultos.
-Feito em **HTML, CSS e JavaScript puro**, sem build e sem dependências de projeto — só uma fonte do Google Fonts (com fallback para fontes do sistema).
+Página promocional estática do polo UniFECAF de Sorriso/MT, com foco em descoberta de cursos, conversão para o WhatsApp do polo e uma experiência digital com mentores virtuais.
+
+Feita em **HTML, CSS e JavaScript puro**, sem build e sem dependências de projeto. O único recurso externo obrigatório é o Google Fonts (Sora + Inter); há fallback para fontes do sistema.
+
+> **Aviso:** este é um site demonstrativo independente, inspirado nos canais oficiais da UniFECAF. Não substitui o site oficial, o atendimento do polo nem os canais da instituição. Cursos, modalidades, valores, campanhas e indicadores podem mudar — confirme sempre com o polo.
 
 ## Como abrir
 
-Abra o arquivo `index.html` direto no navegador ou rode um servidor local:
+Abra `index.html` diretamente no navegador ou rode um servidor local:
 
 ```bash
 cd techmundo
@@ -18,82 +21,90 @@ Depois acesse <http://localhost:8000>.
 
 ```text
 techmundo/
-├── index.html          # todo o conteúdo da página
+├── index.html              # conteúdo, SEO e seções da página
 ├── css/
-│   └── styles.css      # identidade visual, temas claro/escuro e responsivo
+│   └── styles.css          # design system, temas e responsividade
 ├── js/
-│   └── main.js         # menu, quiz, FAQ, formulário, temas, bots e animações
-└── assets/
-    ├── favicon.svg       # ícone da aba
-    ├── lyra-pixel.svg    # mascote/avatar da Lyra (IA)
-    └── fernando-pixel.svg # avatar do professor convidado
+│   └── main.js             # interações, mentores, quiz e formulário
+├── assets/
+│   ├── unifecaf-logo-white.png  # logo para fundos escuros
+│   ├── unifecaf-logo-color.png  # logo para fundos claros
+│   ├── mentor-lyra.svg          # avatar da Lyra
+│   ├── mentor-fernando.svg      # avatar do Prof. Fernando
+│   ├── favicon.svg              # ícone da aba
+│   ├── og-unifecaf.png          # imagem de compartilhamento (1200×630)
+│   └── og-unifecaf.svg          # fonte editável da imagem OG
+└── README.md
 ```
 
-## O que já funciona
+## O que funciona
 
-- Menu mobile acessível (fecha com Esc, clique fora ou no link).
-- Link do menu destacado conforme a seção visível.
-- Quiz "Qual é o seu superpoder tech?" com resultado e reinício.
-- FAQ em acordeão (só um item aberto por vez).
-- Formulário com validação, máscara de WhatsApp e tela de sucesso.
-- Pré-seleção do curso ao clicar em "Quero essa trilha" ou no resultado do quiz.
-- Animações de entrada ao rolar, respeitando `prefers-reduced-motion`.
-- **Tema claro, escuro ou automático** nas configurações (⚙️ no topo), salvo em `localStorage`. Também há a opção "Reduzir animações".
-- **Bots & avatares**: conversa simulada com a Lyra (IA fictícia) ou com o professor convidado Fernando Padova. Cada persona tem saudação, sugestões e respostas próprias.
-- A IA responde **qualquer pergunta**: cursos, carreira, ciências, história, curiosidades, piadas, data/hora e contas de matemática. Quando o assunto está fora da mini-enciclopédia local, ela devolve uma resposta criativa e útil — sem deixar o aluno sem retorno.
-- Galeria de avatares em pixel art com seleção de persona — o chat troca de nome, avatar e estilo de resposta. O professor Fernando usa óculos retangulares.
-- **Palco do avatar**: o personagem completo (Lyra ou Fernando) fica na coluna esquerda, ao lado das conversas, com um laptop 3D que gira lentamente ao executar comandos.
-- **Easter eggs de terminal**: são **73 comandos** Linux e Windows — `cmatrix`, `neofetch`, `htop`, `sl`, `cowsay`, `fortune`, `ipconfig`, `tasklist`, `notepad`, `calc`, `chkdsk`, `sfc`, `taskkill`, `rm -rf`, `format`, `winget` e vários outros. Eles abrem uma janela de terminal animada ao lado do avatar, com cores, saídas e animações próprias; o personagem reage e o laptop mostra o comando rodando. A chuva de letras do `cmatrix` aparece no terminal e na tela do laptop. Os comandos também são respondidos no chat.
-- Aba "Avatares" preparada para receber novos personagens ("Seu avatar aqui").
+- **Hero com Aurora WebGL** (componente ReactBits adaptado) e card de estudante 3D com inclinação suave.
+- **Menu mobile acessível** (fecha com Esc, clique fora ou link) e navegação com seção ativa.
+- **Tema claro, escuro ou automático** no topo ou nas configurações, salvo em `localStorage`, com opção de reduzir animações.
+- **12 cursos** com filtro por área e busca instantânea, incluindo estado vazio.
+- **Teste vocacional** de 3 perguntas, com resultado por área, cursos sugeridos e CTA para o WhatsApp.
+- **Mentores digitais demonstrativos**: Lyra (cursos e matrícula) e Prof. Fernando (carreira e tecnologia), com sugestões, troca de persona e histórico local por mentor.
+- **Terminal secreto**: digite `help` no chat para abrir o boot com chuva Matrix, laptop 3D e painel de terminal.
+- **Formulário de interesse** com máscara de WhatsApp, validação acessível e handoff para o WhatsApp do polo via `wa.me`. Os dados não são armazenados no site.
+- **FAQ em acordeão**, depoimentos em carrossel acessível, contadores animados, spotlight cards, magnetismo nos botões e revelação ao rolar.
+- **Movimento reduzido** respeitado em animações CSS e WebGL.
+- **Fallback** de popup bloqueado no formulário: a tela de sucesso oferece um link direto para o WhatsApp.
+
+## Componentes do ReactBits adaptados
+
+Os seguintes componentes de <https://reactbits.dev/> foram estudados e reimplementados em vanilla JS/CSS, sem React:
+
+| Componente | Uso no site |
+| --- | --- |
+| [Aurora](https://reactbits.dev/backgrounds/aurora) | Fundo animado do hero em WebGL puro |
+| [SpotlightCard](https://reactbits.dev/components/spotlight-card) | Brilho que segue o cursor nos cards de curso |
+| [CountUp](https://reactbits.dev/text-animations/count-up) | Números da faixa de indicadores |
+| [SplitText](https://reactbits.dev/text-animations/split-text) | Entrada do título do hero |
+| [Magnet](https://reactbits.dev/animations/magnet) | Atração magnética dos CTAs no desktop |
+
+Créditos ao projeto ReactBits e aos seus autores. Os componentes foram adaptados ao contexto visual e às necessidades de acessibilidade desta página.
+
+## Identidade e conteúdo
+
+- **Marca:** UniFECAF — azul-marinho, azul e verde; lema “Seu sonho, nossa meta!”.
+- **Polo:** Rua Mato Grosso, 2253 — Centro, Sorriso/MT, CEP 78896-013.
+- **WhatsApp:** [(66) 99660-0355](https://wa.me/5566996600355).
+- **E-mail:** unifecaf.sorriso@msdeducacao.com.br.
+- **Instagram:** [@unifecafsorriso](https://www.instagram.com/unifecafsorriso/).
+- **Cursos exibidos:** ADS, Ciência de Dados, Engenharia da Computação, Biomedicina, Farmácia, Nutrição, Pedagogia, Educação Física, Ciências Contábeis, Marketing, Design Gráfico e Design de Interiores. A oferta pode variar.
+- **Indicadores:** nota MEC 4, 60 opções de cursos e avaliação 4,5 são apresentados com ressalva e atribuição a fontes públicas (Quero Bolsa). Confirme os dados atualizados com o polo.
+
+Depoimentos e mentores são **ilustrativos/demonstrativos** e estão sinalizados na interface.
 
 ## Como personalizar
 
 | O que mudar | Onde |
 | --- | --- |
-| Nome da escola, textos, cursos e depoimentos | `index.html` |
-| Cores, fontes, espaçamentos e cantos arredondados | `css/styles.css` → bloco `:root` |
-| Logo da aba | `assets/favicon.svg` |
-| WhatsApp, e-mail e endereço | busque por `99999-0000`, `5511999990000`, `oi@techmundo.com.br`, `Rua das Descobertas` |
-| Textos do quiz e resultados | `js/main.js` → constantes `questions` e `results` |
-| Personalidade e respostas da Lyra/Fernando | `js/main.js` → objetos `personas` e função `buildReply` |
-| Curiosidades, ciência e história da IA | `js/main.js` → constante `knowledgeBase` |
-| Cálculos, data e hora | `js/main.js` → funções `trySolveMath`, `buildReply` |
-| Comandos e saídas dos terminais secretos | `js/main.js` → constante `terminalCommands` |
-| Estilo do terminal e animação de abertura | `css/styles.css` → bloco `avatar-terminal` |
-| Palco do avatar, laptop 3D e chuva do laptop | `css/styles.css` → bloco `Palco do avatar + laptop do terminal` |
-| Chuva de letras do `cmatrix` | `js/main.js` → funções `startMatrixRain` e `fillLaptopRain` |
-| Avatares em pixel art | `assets/lyra-pixel.svg`, `assets/fernando-pixel.svg` |
-| Cores do tema escuro | `css/styles.css` → bloco `html[data-theme="dark"]` |
-| Ano do rodapé | automático |
-| Aviso de conteúdo fictício | `index.html` → classe `footer-disclaimer` |
+| Textos, cursos e dados do polo | `index.html` |
+| Cores, fontes, espaçamentos e temas | `css/styles.css` → blocos `:root` e `[data-theme="light"]` |
+| Perguntas e resultados do quiz | `js/main.js` → `quizQuestions` e `quizAreas` |
+| Respostas dos mentores | `js/main.js` → `buildLyraReply` e `buildFernandoReply` |
+| Sequência do terminal secreto | `js/main.js` → `terminalLines` |
+| WhatsApp do formulário e CTAs | busque por `5566996600355` em `index.html` e `js/main.js` |
+| Imagem de compartilhamento | `assets/og-unifecaf.png` (1200×630) |
+| Logo e favicon | `assets/` |
 
-> Os dados de contato, endereço, depoimentos, personalidades e respostas dos bots são fictícios, criados apenas como exemplo. O "chat" funciona localmente por regras, mini-enciclopédia e calculadora simples — não é um modelo de IA conectado à internet.
+> O chat funciona **localmente por regras**, sem modelo de IA conectado à internet. As respostas são limitadas aos temas de cursos, modalidades, matrícula, carreira e contato.
 
-## Formulário
+## Acessibilidade e desempenho
 
-Hoje o envio é demonstrativo: valida os campos e mostra a tela de sucesso sem enviar nada.
-Para receber de verdade, integre um serviço como [Formspree](https://formspree.io/), [Getform](https://getform.io/) ou sua própria API no trecho indicado em `js/main.js`:
-
-```js
-// Demonstração: aqui entraria a integração real
-// (Formspree, Getform ou uma API própria).
-```
+- Estrutura semântica com skip link, landmarks, rótulos ARIA e foco visível.
+- Diálogos nativos (`<dialog>`), FAQ com `aria-expanded` e chat com `aria-live`.
+- Respeito a `prefers-reduced-motion` e opção manual de movimento reduzido.
+- Imagens com dimensões declaradas e fallback de gradiente para o Aurora.
+- Site 100% estático: sem backend, sem cookies e sem rastreamento.
 
 ## Publicar
 
-Por ser um site estático, dá para publicar arrastando a pasta no [Netlify Drop](https://app.netlify.com/drop), no Vercel ou no GitHub Pages, sem configurar build.
-
-Este projeto está publicado no GitHub Pages:
+O projeto está publicado no GitHub Pages a partir da branch `main` (raiz):
 
 - Site: <https://ozzyszz.github.io/techmundo/>
 - Repositório: <https://github.com/Ozzyszz/techmundo>
 
-Para atualizar, faça commit e envie para a branch `main`; o GitHub Pages publica a raiz do repositório automaticamente.
-
-## Ideias para a próxima versão
-
-- Área do aluno/professor com login e mural de projetos.
-- Agenda de turmas e calendário de aulas.
-- Galeria real com fotos das aulas e da mostra de projetos.
-- Integração do formulário com WhatsApp ou CRM.
-- Blog com novidades e dicas para as famílias.
+Para atualizar, faça commit e envie para `main`; o Pages publica automaticamente.

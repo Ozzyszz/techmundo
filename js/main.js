@@ -1,588 +1,89 @@
+/* =========================================================
+   UniFECAF Sorriso — interações do site
+   Componentes adaptados do ReactBits: Aurora (WebGL),
+   Spotlight Card, Split Text, Count Up e Magnet.
+   ========================================================= */
 (() => {
   "use strict";
 
   const $ = (selector, context = document) => context.querySelector(selector);
   const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
-
-  /* =========================================================
-     Header: menu mobile, scroll e link ativo
-     ========================================================= */
-
-  const header = $(".site-header");
-  const menuToggle = $(".menu-toggle");
-  const nav = $("#menu-principal");
-  const toTop = $(".to-top");
-  const navLinks = $$(".site-nav a[data-nav]");
-  const sections = navLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
-  function setMenu(open) {
-    document.body.classList.toggle("nav-open", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-  }
-
-  menuToggle.addEventListener("click", () => {
-    setMenu(!document.body.classList.contains("nav-open"));
-  });
-
-  nav.addEventListener("click", (event) => {
-    if (event.target.closest("a")) setMenu(false);
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!document.body.classList.contains("nav-open")) return;
-    if (event.target.closest(".site-nav") || event.target.closest(".menu-toggle")) return;
-    setMenu(false);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
-      setMenu(false);
-      menuToggle.focus();
-    }
-  });
-
-  const desktopQuery = window.matchMedia("(min-width: 1081px)");
-  desktopQuery.addEventListener("change", (event) => {
-    if (event.matches) setMenu(false);
-  });
-
-  let spyFrame = null;
-
-  function updateOnScroll() {
-    header.classList.toggle("scrolled", window.scrollY > 8);
-    toTop.classList.toggle("show", window.scrollY > 700);
-
-    const marker = window.scrollY + 140;
-    let current = sections[0];
-
-    sections.forEach((section) => {
-      if (section.offsetTop <= marker) current = section;
-    });
-
-    navLinks.forEach((link) => {
-      const isActive = current && link.getAttribute("href") === `#${current.id}`;
-      link.classList.toggle("active", Boolean(isActive));
-
-      if (isActive) {
-        link.setAttribute("aria-current", "true");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  }
-
-  function onScroll() {
-    if (spyFrame) return;
-    spyFrame = window.requestAnimationFrame(() => {
-      updateOnScroll();
-      spyFrame = null;
-    });
-  }
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  updateOnScroll();
-
-  toTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  /* =========================================================
-     Revelação suave ao rolar
-     ========================================================= */
-
-  const revealItems = $$("[data-reveal]");
-
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          revealObserver.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    revealItems.forEach((item) => {
-      const delay = Number(item.dataset.revealDelay || 0);
-      item.classList.add("reveal");
-
-      if (delay > 0) item.style.transitionDelay = `${delay}ms`;
-
-      revealObserver.observe(item);
-    });
-  }
-
-  /* =========================================================
-     FAQ (acordeão acessível)
-     ========================================================= */
-
-  const faqItems = $$(".faq-item");
-
-  faqItems.forEach((item) => {
-    const button = item.querySelector(".faq-q");
-
-    button.addEventListener("click", () => {
-      const willOpen = !item.classList.contains("open");
-
-      faqItems.forEach((other) => {
-        if (other === item) return;
-        other.classList.remove("open");
-        other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
-      });
-
-      item.classList.toggle("open", willOpen);
-      button.setAttribute("aria-expanded", String(willOpen));
-    });
-  });
-
-  /* =========================================================
-     Quiz da Zona Kids
-     ========================================================= */
-
-  const questions = [
-    {
-      text: "O que você mais gosta de fazer no computador?",
-      options: [
-        { label: "Criar jogos e personagens", tag: "games" },
-        { label: "Montar robôs e engenhocas", tag: "robot" },
-        { label: "Desenhar, editar vídeos e memes", tag: "design" }
-      ]
-    },
-    {
-      text: "Quando algo dá errado, você...",
-      options: [
-        { label: "Tenta de novo até funcionar", tag: "robot" },
-        { label: "Pesquisa um vídeo e resolve", tag: "games" },
-        { label: "Inventa um jeito novo", tag: "design" }
-      ]
-    },
-    {
-      text: "Qual frase combina mais com você?",
-      options: [
-        { label: "“Se isso, então aquilo!”", tag: "games" },
-        { label: "“Testar é a melhor parte.”", tag: "robot" },
-        { label: "“Cor e criatividade, sempre.”", tag: "design" }
-      ]
-    }
-  ];
-
-  const results = {
-    games: {
-      emoji: "🎮",
-      title: "Super Dev de Games",
-      text: "Sua imaginação vira nível! Você curte criar jogos, personagens e histórias. Na trilha Code Kids, você transforma suas ideias em jogos de verdade.",
-      course: "Trilha Code Kids",
-      courseValue: "code-kids"
-    },
-    robot: {
-      emoji: "🤖",
-      title: "Engenheiro(a) de Robôs",
-      text: "Montar, testar e ver funcionando é a sua praia. Na Robótica & Maker, você constrói robôs e resolve desafios com as próprias mãos.",
-      course: "Trilha Robótica & Maker",
-      courseValue: "robotica-maker"
-    },
-    design: {
-      emoji: "🎨",
-      title: "Artista Digital",
-      text: "Você transforma ideias em arte, vídeo e conteúdo. Na trilha Design & IA, sua criatividade ganha superpoderes digitais.",
-      course: "Trilha Design & IA",
-      courseValue: "design-ia"
-    }
-  };
-
-  const letters = ["A", "B", "C"];
-  const quizQuestionView = $("#quiz-question-view");
-  const quizQuestionElement = $("#quiz-question");
-  const quizOptions = $("#quiz-options");
-  const quizResultView = $("#quiz-result-view");
-  const quizResultEmoji = $("#quiz-result-emoji");
-  const quizResultTitle = $("#quiz-result-title");
-  const quizResultText = $("#quiz-result-text");
-  const quizResultCourse = $("#quiz-result-course");
-  const quizCount = $("#quiz-count");
-  const quizProgress = $$("#quiz-progress span");
-  const quizRestart = $("#quiz-restart");
-  const quizResultCta = $("#quiz-result-cta");
-
-  const quizState = {
-    index: 0,
-    locked: false,
-    scores: { games: 0, robot: 0, design: 0 }
-  };
-
-  function paintProgress() {
-    quizProgress.forEach((bar, index) => {
-      bar.classList.toggle("is-active", index <= quizState.index);
-    });
-  }
-
-  function renderQuestion() {
-    const question = questions[quizState.index];
-
-    quizQuestionElement.textContent = question.text;
-    quizOptions.innerHTML = "";
-
-    question.options.forEach((option, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "quiz-option";
-      button.dataset.tag = option.tag;
-
-      const key = document.createElement("span");
-      key.className = "opt-key";
-      key.setAttribute("aria-hidden", "true");
-      key.textContent = letters[index];
-
-      const label = document.createElement("span");
-      label.textContent = option.label;
-
-      button.append(key, label);
-      quizOptions.append(button);
-    });
-
-    quizCount.textContent = `Pergunta ${quizState.index + 1} de ${questions.length}`;
-    paintProgress();
-  }
-
-  function chooseOption(button) {
-    if (quizState.locked) return;
-
-    const tag = button.dataset.tag;
-    if (!tag || !(tag in quizState.scores)) return;
-
-    quizState.locked = true;
-    quizState.scores[tag] += 1;
-    button.classList.add("is-selected");
-
-    window.setTimeout(() => {
-      quizState.locked = false;
-      quizState.index += 1;
-
-      if (quizState.index < questions.length) {
-        renderQuestion();
-      } else {
-        showQuizResult();
-      }
-    }, 220);
-  }
-
-  function showQuizResult() {
-    const { games, robot, design } = quizState.scores;
-    let winner = "games";
-
-    if (robot >= games && robot >= design) {
-      winner = "robot";
-    } else if (design >= games && design >= robot) {
-      winner = "design";
-    }
-
-    const result = results[winner];
-    quizResultEmoji.textContent = result.emoji;
-    quizResultTitle.textContent = result.title;
-    quizResultText.textContent = result.text;
-    quizResultCourse.textContent = result.course;
-
-    if (quizResultCta) quizResultCta.dataset.course = result.courseValue;
-
-    quizQuestionView.hidden = true;
-    quizResultView.hidden = false;
-    quizCount.textContent = "Resultado";
-    quizProgress.forEach((bar) => bar.classList.add("is-active"));
-    quizResultTitle.focus();
-  }
-
-  function restartQuiz() {
-    quizState.index = 0;
-    quizState.locked = false;
-    quizState.scores = { games: 0, robot: 0, design: 0 };
-    quizResultView.hidden = true;
-    quizQuestionView.hidden = false;
-    renderQuestion();
-
-    const firstOption = quizOptions.querySelector(".quiz-option");
-    if (firstOption) firstOption.focus();
-  }
-
-  if (quizOptions) {
-    quizOptions.addEventListener("click", (event) => {
-      const button = event.target.closest(".quiz-option");
-      if (button) chooseOption(button);
-    });
-  }
-
-  if (quizRestart) {
-    quizRestart.addEventListener("click", restartQuiz);
-  }
-
-  // Mantém o HTML estático como fallback, mas renderiza a primeira pergunta
-  // a partir dos dados para centralizar as regras do quiz no JavaScript.
-  if (quizOptions) renderQuestion();
-
-  /* =========================================================
-     Formulário de aula experimental
-     ========================================================= */
-
-  const form = $("#form-matricula");
-  const formSuccess = $("#form-success");
-  const formAgain = $("#form-again");
-  const submitButton = $("#form-submit");
-  const courseSelect = $("#curso");
-
-  const courseByTitle = {
-    "Tech Kids": "tech-kids",
-    "Code Kids": "code-kids",
-    "Robótica & Maker": "robotica-maker",
-    "Teen Dev": "teen-dev",
-    "Design & IA": "design-ia",
-    "Informática Essencial": "informatica-essencial"
-  };
-
-  function preselectCourse(value) {
-    if (courseSelect && value) courseSelect.value = value;
-  }
-
-  $$(".course-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      const card = link.closest(".course-card");
-      const title = card?.querySelector("h3")?.textContent.trim();
-      if (title) preselectCourse(courseByTitle[title]);
-    });
-  });
-
-  if (quizResultCta) {
-    quizResultCta.addEventListener("click", () => {
-      preselectCourse(quizResultCta.dataset.course);
-    });
-  }
-
-  const fieldConfig = {
-    nome: {
-      validate: (value) => value.trim().length >= 3,
-      message: "Conta pra gente como podemos te chamar (mínimo 3 letras)."
-    },
-    whatsapp: {
-      validate: (value) => {
-        const digits = value.replace(/\D/g, "");
-        return digits.length === 10 || digits.length === 11;
-      },
-      message: "Digite um WhatsApp válido com DDD."
-    },
-    faixa: {
-      validate: (value) => value !== "",
-      message: "Escolha a faixa de idade do aluno."
-    }
-  };
-
-  function setFieldError(field, message) {
-    const wrapper = field.closest(".field");
-    if (!wrapper) return;
-
-    wrapper.classList.add("invalid");
-
-    const error = wrapper.querySelector(".field-error");
-    if (error) error.textContent = message;
-
-    field.setAttribute("aria-invalid", "true");
-  }
-
-  function clearFieldError(field) {
-    const wrapper = field.closest(".field");
-    if (!wrapper) return;
-
-    wrapper.classList.remove("invalid");
-
-    const error = wrapper.querySelector(".field-error");
-    if (error) error.textContent = "";
-
-    field.removeAttribute("aria-invalid");
-  }
-
-  function validateField(field) {
-    const config = fieldConfig[field.id];
-    if (!config) return true;
-
-    if (!config.validate(field.value)) {
-      setFieldError(field, config.message);
-      return false;
-    }
-
-    clearFieldError(field);
-    return true;
-  }
-
-  function formatPhone(value) {
-    let digits = value.replace(/\D/g, "");
-
-    // Aceita números colados com o código do Brasil (+55).
-    if (digits.length > 11 && digits.startsWith("55")) {
-      digits = digits.slice(2);
-    }
-
-    digits = digits.slice(0, 11);
-
-    if (!digits) return "";
-    if (digits.length <= 2) return `(${digits}`;
-
-    const area = digits.slice(0, 2);
-    const rest = digits.slice(2);
-
-    if (rest.length <= 4) return `(${area}) ${rest}`;
-    if (rest.length <= 8) return `(${area}) ${rest.slice(0, 4)}-${rest.slice(4)}`;
-    return `(${area}) ${rest.slice(0, 5)}-${rest.slice(5)}`;
-  }
-
-  if (form) {
-    const fields = Object.keys(fieldConfig)
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    fields.forEach((field) => {
-      const eventName = field.tagName === "SELECT" ? "change" : "input";
-
-      field.addEventListener(eventName, () => {
-        if (field.id === "whatsapp") {
-          field.value = formatPhone(field.value);
-        }
-
-        if (field.closest(".field").classList.contains("invalid")) {
-          validateField(field);
-        }
-      });
-
-      field.addEventListener("blur", () => {
-        if (field.value !== "") validateField(field);
-      });
-    });
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      let firstInvalid = null;
-
-      fields.forEach((field) => {
-        if (!validateField(field) && !firstInvalid) firstInvalid = field;
-      });
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = "Enviando...";
-
-      // Demonstração: aqui entraria a integração real
-      // (Formspree, Getform ou uma API própria).
-      window.setTimeout(() => {
-        form.hidden = true;
-        formSuccess.hidden = false;
-        submitButton.disabled = false;
-        submitButton.textContent = "Quero aula experimental grátis ✨";
-
-        const successTitle = $("#success-title");
-        if (successTitle) successTitle.focus();
-      }, 900);
-    });
-  }
-
-  if (formAgain) {
-    formAgain.addEventListener("click", () => {
-      form.reset();
-
-      Object.keys(fieldConfig).forEach((id) => {
-        const field = document.getElementById(id);
-        if (!field) return;
-        clearFieldError(field);
-        field.removeAttribute("aria-invalid");
-      });
-
-      formSuccess.hidden = true;
-      form.hidden = false;
-
-      const nameField = $("#nome");
-      if (nameField) nameField.focus();
-    });
-  }
-
-  /* =========================================================
-     Configurações: tema claro/escuro e animações
-     ========================================================= */
-
   const root = document.documentElement;
+  const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const THEME_KEY = "unifecaf:theme";
+  const MOTION_KEY = "unifecaf:motion";
+
+  const readPreference = (key) => {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
+  };
+  const savePreference = (key, value) => {
+    try { localStorage.setItem(key, value); } catch (error) { /* modo privado */ }
+  };
+  const removePreference = (key) => {
+    try { localStorage.removeItem(key); } catch (error) { /* modo privado */ }
+  };
+  const isReduced = () => root.classList.contains("reduce-motion") || reducedQuery.matches;
+
+  /* ---------- tema e movimento ---------- */
+  const themeToggle = $("#theme-toggle");
+  const metaTheme = $("#meta-theme");
   const settingsDialog = $("#settings-dialog");
-  const settingsToggle = $(".settings-toggle");
+  const settingsOpen = $("#settings-open");
+  const settingsClose = $("#settings-close");
+  const settingsDone = $("#settings-done");
+  const settingsReset = $("#settings-reset");
   const themeRadios = $$('input[name="tema"]');
   const motionToggle = $("#motion-toggle");
-  const settingsReset = $("#settings-reset");
-  const metaTheme = $("#meta-theme");
-  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const THEME_KEY = "techmundo:theme";
-  const MOTION_KEY = "techmundo:motion";
+  let auroraController = null;
 
-  function readPreference(key) {
-    try {
-      return localStorage.getItem(key);
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function savePreference(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (error) {
-      // Se o navegador bloquear o armazenamento, o tema ainda funciona na sessão.
-    }
-  }
-
-  function resolveTheme(preference) {
-    if (preference === "auto") {
-      return darkQuery.matches ? "dark" : "light";
-    }
-    return preference === "dark" ? "dark" : "light";
-  }
-
-  function updateThemeChoices(preference) {
-    themeRadios.forEach((radio) => {
-      const selected = radio.value === preference;
-      radio.checked = selected;
-      const label = radio.closest(".theme-option");
-      if (label) label.classList.toggle("is-selected", selected);
-    });
-  }
+  const resolveTheme = (preference) => {
+    if (preference === "auto") return darkQuery.matches ? "dark" : "light";
+    return preference === "light" ? "light" : "dark";
+  };
 
   function applyTheme(preference, { persist = false } = {}) {
-    const safePreference = ["light", "dark", "auto"].includes(preference) ? preference : "auto";
-    const effective = resolveTheme(safePreference);
-
+    const safe = ["auto", "light", "dark"].includes(preference) ? preference : "dark";
+    const effective = resolveTheme(safe);
     root.dataset.theme = effective;
-    root.dataset.themePref = safePreference;
-
-    if (metaTheme) {
-      metaTheme.setAttribute("content", effective === "dark" ? "#0c1122" : "#faf7f1");
+    root.dataset.themePref = safe;
+    if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#050d18" : "#f4f7f1");
+    themeRadios.forEach((radio) => { radio.checked = radio.value === safe; });
+    if (themeToggle) {
+      const next = effective === "dark" ? "claro" : "escuro";
+      themeToggle.setAttribute("aria-label", `Alternar para o tema ${next}`);
+      themeToggle.setAttribute("title", `Alternar para o tema ${next}`);
     }
-
-    updateThemeChoices(safePreference);
-    if (persist) savePreference(THEME_KEY, safePreference);
+    if (persist) savePreference(THEME_KEY, safe);
   }
 
   function applyMotion(reduced, { persist = false } = {}) {
     root.classList.toggle("reduce-motion", reduced);
     if (motionToggle) motionToggle.checked = reduced;
-    if (persist) savePreference(MOTION_KEY, reduced ? "reduced" : "on");
+    if (persist) savePreference(MOTION_KEY, reduced ? "reduced" : "full");
+    if (auroraController) auroraController.setPaused(reduced);
   }
 
-  applyTheme(readPreference(THEME_KEY) || root.dataset.themePref || "auto");
+  applyTheme(readPreference(THEME_KEY) || "dark");
 
   const storedMotion = readPreference(MOTION_KEY);
-  applyMotion(storedMotion ? storedMotion === "reduced" : motionQuery.matches);
+  applyMotion(storedMotion ? storedMotion === "reduced" : reducedQuery.matches);
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next, { persist: true });
+    });
+  }
+
+  darkQuery.addEventListener("change", () => {
+    if (root.dataset.themePref === "auto") applyTheme("auto");
+  });
+
+  reducedQuery.addEventListener("change", () => {
+    if (!readPreference(MOTION_KEY)) applyMotion(reducedQuery.matches);
+  });
 
   themeRadios.forEach((radio) => {
     radio.addEventListener("change", () => {
@@ -591,2255 +92,1650 @@
   });
 
   if (motionToggle) {
-    motionToggle.addEventListener("change", () => {
-      applyMotion(motionToggle.checked, { persist: true });
-    });
+    motionToggle.addEventListener("change", () => applyMotion(motionToggle.checked, { persist: true }));
   }
 
-  darkQuery.addEventListener("change", () => {
-    if ((root.dataset.themePref || "auto") === "auto") applyTheme("auto");
+  function openDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  if (settingsOpen) settingsOpen.addEventListener("click", () => {
+    applyTheme(root.dataset.themePref || "dark");
+    applyMotion(root.classList.contains("reduce-motion"));
+    openDialog(settingsDialog);
   });
+
+  [settingsClose, settingsDone].forEach((button) => {
+    if (button) button.addEventListener("click", () => closeDialog(settingsDialog));
+  });
+
+  if (settingsDialog) {
+    settingsDialog.addEventListener("click", (event) => {
+      if (event.target === settingsDialog) closeDialog(settingsDialog);
+    });
+  }
 
   if (settingsReset) {
     settingsReset.addEventListener("click", () => {
-      applyTheme("auto", { persist: true });
-      applyMotion(false, { persist: true });
+      removePreference(THEME_KEY);
+      removePreference(MOTION_KEY);
+      applyTheme("dark");
+      applyMotion(reducedQuery.matches);
+      showToast("Preferências restauradas.");
     });
   }
 
-  function closeSettings() {
-    if (!settingsDialog) return;
-    if (typeof settingsDialog.close === "function") {
-      settingsDialog.close();
-    } else {
-      settingsDialog.removeAttribute("open");
+  /* ---------- menu e navegação ---------- */
+  const header = $(".site-header");
+  const menuToggle = $(".menu-toggle");
+  const nav = $("#menu-principal");
+  const navLinks = $$(".site-nav a[data-nav]");
+  const sections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+  ["#depoimentos", "#matricula"].forEach((selector) => {
+    const extra = $(selector);
+    if (extra && !sections.includes(extra)) sections.push(extra);
+  });
+
+  function setMenu(open) {
+    document.body.classList.toggle("nav-open", open);
+    if (menuToggle) {
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    }
+    if (open) {
+      const first = navLinks[0];
+      if (first && window.matchMedia("(max-width: 1080px)").matches) {
+        window.setTimeout(() => first.focus({ preventScroll: true }), 180);
+      }
     }
   }
 
-  if (settingsToggle && settingsDialog) {
-    settingsToggle.addEventListener("click", () => {
-      applyTheme(root.dataset.themePref || "auto");
-      if (typeof settingsDialog.showModal === "function") {
-        if (!settingsDialog.open) settingsDialog.showModal();
-      } else {
-        settingsDialog.setAttribute("open", "");
-      }
+  if (menuToggle) {
+    menuToggle.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
+  }
+
+  navLinks.forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setMenu(false);
+      if (menuToggle) menuToggle.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!document.body.classList.contains("nav-open")) return;
+    if (event.target.closest("#menu-principal") || event.target.closest(".menu-toggle")) return;
+    setMenu(false);
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 1080) setMenu(false);
+  });
+
+  const toTop = $("#to-top");
+  const progressBar = $("#scroll-progress");
+  let scrollFrame = 0;
+
+  function updateScrollUI() {
+    scrollFrame = 0;
+    const y = window.scrollY || window.pageYOffset;
+    if (header) header.classList.toggle("is-scrolled", y > 18);
+    if (toTop) toTop.classList.toggle("is-visible", y > 700);
+    if (progressBar) {
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = height > 0 ? Math.min(100, (y / height) * 100) : 0;
+      progressBar.style.width = `${percent}%`;
+    }
+    const marker = y + Math.min(window.innerHeight * 0.34, 220);
+    let current = null;
+    sections.forEach((section) => {
+      if (section.offsetTop <= marker) current = section;
     });
-
-    $$("[data-close-settings]").forEach((button) => {
-      button.addEventListener("click", closeSettings);
-    });
-
-    settingsDialog.addEventListener("click", (event) => {
-      if (event.target !== settingsDialog) return;
-
-      const box = settingsDialog.getBoundingClientRect();
-      const clickedInside = event.clientX >= box.left && event.clientX <= box.right &&
-        event.clientY >= box.top && event.clientY <= box.bottom;
-
-      if (!clickedInside) closeSettings();
+    navLinks.forEach((link) => {
+      const active = current && link.getAttribute("href") === `#${current.id}`;
+      link.classList.toggle("is-active", Boolean(active));
+      if (active) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
     });
   }
 
-  /* =========================================================
-     Bots: abas, avatares e conversa
-     ========================================================= */
+  function onScroll() {
+    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollUI);
+  }
 
-  const botsSection = $("#bots");
-  const botTabs = $$(".bots-tab");
-  const botPanels = $$(".bots-panel");
-  const chatForm = $("#chat-form");
-  const chatInput = $("#chat-input");
-  const chatSend = $(".chat-send");
-  const chatLog = $("#chat-log");
-  const chatSuggestions = $("#chat-suggestions");
-  const chatTyping = $("#chat-typing");
-  const chatTypingLabel = $("#chat-typing-label");
-  const chatPersonaName = $("#chat-persona-name");
-  const chatPersonaRole = $("#chat-persona-role");
-  const chatPersonaAvatar = $("#chat-persona-avatar");
-  const chatHead = $(".chat-head");
-  const chatStage = $("#chat-stage");
-  const chatStageAvatar = $("#chat-stage-avatar");
-  const chatStageName = $("#chat-stage-name");
-  const chatStageStatusText = $("#chat-stage-status-text");
-  const chatLaptop = $("#chat-laptop");
-  const chatLaptopLabel = $("#chat-laptop-label");
-  const chatLaptopOutput = $("#chat-laptop-output");
-  const chatLaptopRain = $("#chat-laptop-rain");
-  const chatInputLabel = chatForm ? chatForm.querySelector("label") : null;
-  const avatarCards = $$(".avatar-card[data-avatar]");
-  const avatarButtons = $$(".avatar-pick");
-  const chatSecretChips = $$(".chat-secret-chip");
-  const terminal = $("#avatar-terminal");
-  const terminalTitle = $("#avatar-terminal-title");
-  const terminalOutput = $("#avatar-terminal-output");
-  const terminalCanvas = $("#avatar-terminal-canvas");
-  const terminalProgress = $("#avatar-terminal-progress");
-  const terminalProgressBar = terminalProgress ? terminalProgress.querySelector("span") : null;
-  const terminalClose = $("#avatar-terminal-close");
-  let terminalCloseTimer = 0;
-  let terminalCleanup = null;
-  let terminalRun = 0;
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  updateScrollUI();
 
-  const personas = {
-    lyra: {
-      name: "Lyra",
-      role: "IA da TechMundo · responde na hora",
-      image: "assets/lyra-pixel.svg",
-      typing: "Lyra está digitando…",
-      greeting:
-        "Oi! Eu sou a Lyra, a IA da TechMundo. 🤖\n" +
-        "Pode me perguntar qualquer coisa: cursos, robótica, games, ciência, curiosidades e até contas de matemática. Manda ver!",
-      suggestions: [
-        "Qual curso é pra mim?",
-        "Quero criar jogos",
-        "Quanto é 7 × 8?",
-        "Por que o céu é azul?",
-        "Conta uma piada!"
+  if (toTop) {
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: isReduced() ? "auto" : "smooth" }));
+  }
+
+  /* ---------- reveal (IntersectionObserver) ---------- */
+  const revealItems = $$("[data-reveal]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -34px" });
+    revealItems.forEach((item) => {
+      const delay = Number(item.dataset.revealDelay || 0);
+      if (delay) item.style.setProperty("--reveal-delay", `${delay}ms`);
+      item.classList.add("reveal-ready");
+      observer.observe(item);
+    });
+  }
+
+  /* ---------- split text (ReactBits Split Text adaptado) ---------- */
+  function splitWords(element) {
+    if (!element) return;
+    let index = 0;
+    const process = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent;
+        if (!text || !text.trim()) return;
+        const fragment = document.createDocumentFragment();
+        text.split(/(\s+)/).forEach((token) => {
+          if (!token) return;
+          if (/^\s+$/.test(token)) {
+            fragment.appendChild(document.createTextNode(token));
+            return;
+          }
+          const outer = document.createElement("span");
+          outer.className = "split-word";
+          const inner = document.createElement("span");
+          inner.textContent = token;
+          inner.style.setProperty("--word-delay", `${100 + index * 58}ms`);
+          index += 1;
+          outer.appendChild(inner);
+          fragment.appendChild(outer);
+        });
+        node.parentNode.replaceChild(fragment, node);
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        Array.from(node.childNodes).forEach(process);
+      }
+    };
+    Array.from(element.childNodes).forEach(process);
+  }
+
+  $$("[data-split]").forEach(splitWords);
+
+  /* ---------- spotlight e magnet ---------- */
+  $$(".spotlight-card").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    });
+  });
+
+  if (finePointer.matches) {
+    $$(".magnetic").forEach((button) => {
+      button.addEventListener("pointermove", (event) => {
+        if (isReduced()) return;
+        const rect = button.getBoundingClientRect();
+        const x = (event.clientX - rect.left - rect.width / 2) * 0.08;
+        const y = (event.clientY - rect.top - rect.height / 2) * 0.12;
+        button.style.setProperty("--tx", `${Math.max(-7, Math.min(7, x)).toFixed(2)}px`);
+        button.style.setProperty("--ty", `${Math.max(-5, Math.min(5, y)).toFixed(2)}px`);
+      });
+      button.addEventListener("pointerleave", () => {
+        button.style.setProperty("--tx", "0px");
+        button.style.setProperty("--ty", "0px");
+      });
+    });
+  }
+
+  const studentCard = $("#student-card");
+  const heroStage = $(".hero-stage");
+  if (studentCard && heroStage && finePointer.matches) {
+    heroStage.addEventListener("pointermove", (event) => {
+      if (isReduced()) return;
+      const rect = heroStage.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      studentCard.style.setProperty("--ry", `${(-9 + x * 10).toFixed(2)}deg`);
+      studentCard.style.setProperty("--rx", `${(5 - y * 8).toFixed(2)}deg`);
+    });
+    heroStage.addEventListener("pointerleave", () => {
+      studentCard.style.setProperty("--ry", "-9deg");
+      studentCard.style.setProperty("--rx", "5deg");
+    });
+  }
+
+  /* ---------- contadores ---------- */
+  const countNumbers = $$(".stat-number");
+  function animateCount(element) {
+    const target = Number(element.dataset.count || 0);
+    const decimals = Number(element.dataset.decimals || 0);
+    if (!Number.isFinite(target)) return;
+    if (isReduced()) {
+      element.textContent = target.toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      return;
+    }
+    const duration = 1500;
+    const start = performance.now();
+    const from = 0;
+    const format = (value) => value.toLocaleString("pt-BR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = format(from + (target - from) * eased);
+      if (progress < 1) window.requestAnimationFrame(tick);
+      else element.textContent = format(target);
+    };
+    window.requestAnimationFrame(tick);
+  }
+  if (countNumbers.length) {
+    if ("IntersectionObserver" in window) {
+      const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCount(entry.target);
+            countObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.6 });
+      countNumbers.forEach((number) => countObserver.observe(number));
+    } else {
+      countNumbers.forEach(animateCount);
+    }
+  }
+
+  /* ---------- toast e copiar ---------- */
+  const toast = $("#toast");
+  let toastTimer = 0;
+  function showToast(message) {
+    if (!toast) return;
+    window.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    window.requestAnimationFrame(() => toast.classList.add("is-visible"));
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+      window.setTimeout(() => { toast.hidden = true; }, 260);
+    }, 2800);
+  }
+
+  $$("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const value = button.dataset.copy || "";
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = value;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        showToast("Endereço copiado! 💚");
+      } catch (error) {
+        showToast("Copie o endereço: Rua Mato Grosso, 2253 — Centro.");
+      }
+    });
+  });
+
+  const year = $("#ano");
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  const normalize = (value) => (value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+  /* ---------- aurora (ReactBits, portado para WebGL puro) ---------- */
+  (function initAurora() {
+    const canvas = $("#aurora-canvas");
+    const host = $("#hero-aurora");
+    if (!canvas || !host) return;
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      powerPreference: "low-power"
+    });
+    if (!gl) {
+      canvas.hidden = true;
+      return;
+    }
+
+    const vertexSource = `#version 300 es
+in vec2 aPosition;
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+
+    const fragmentSource = `#version 300 es
+precision highp float;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform vec2 uPointer;
+out vec4 outColor;
+
+vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+float snoise(vec2 v) {
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy));
+  vec2 x0 = v - i + dot(i, C.xx);
+  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod289(i);
+  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+  m = m * m;
+  m = m * m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  vec3 g;
+  g.x = a0.x * x0.x + h.x * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uResolution.xy;
+  float aspect = uResolution.x / uResolution.y;
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  float t = uTime * 0.05;
+  p += (uPointer - 0.5) * vec2(0.16, 0.1);
+
+  float n1 = snoise(p * 1.9 + vec2(t * 1.7, -t * 1.1));
+  float n2 = snoise(p * 3.1 + vec2(-t * 1.3, t * 1.9) + n1 * 0.35);
+  float n3 = snoise(p * 0.9 + vec2(t * 0.7, t * 0.4));
+
+  float band = 0.0;
+  band += smoothstep(0.18, 0.92, 0.5 + 0.5 * sin((p.y + n1 * 0.28 + n2 * 0.1) * 4.6 - t * 2.2));
+  band += 0.72 * smoothstep(0.3, 1.0, 0.5 + 0.5 * sin((p.y * 1.7 - n2 * 0.36 + n3 * 0.18) * 3.2 + t * 1.5));
+  band = clamp(band, 0.0, 1.25);
+
+  vec3 navy = vec3(0.015, 0.05, 0.12);
+  vec3 blue = vec3(0.05, 0.34, 0.61);
+  vec3 green = vec3(0.36, 0.86, 0.48);
+  vec3 violet = vec3(0.44, 0.36, 0.95);
+
+  vec3 col = mix(navy, blue, smoothstep(0.15, 0.9, n3 * 0.5 + 0.5));
+  col = mix(col, green, band * 0.62);
+  col = mix(col, violet, smoothstep(0.55, 1.1, n1 * 0.5 + 0.5) * 0.32);
+
+  vec2 glowCenter = vec2(0.7 * aspect, 0.18);
+  float glow = exp(-length(p - glowCenter) * 1.8);
+  col += blue * glow * 0.5;
+
+  float alpha = smoothstep(0.0, 0.16, uv.y) * (1.0 - smoothstep(0.62, 1.0, uv.y));
+  alpha *= 0.92;
+  alpha *= 0.5 + 0.5 * smoothstep(-0.2, 0.35, uv.x) * smoothstep(1.2, 0.65, uv.x);
+
+  float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  outColor = vec4(col + dither, alpha);
+}`;
+
+    const compile = (type, source) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.warn("Aurora shader:", gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    };
+
+    const vertexShader = compile(gl.VERTEX_SHADER, vertexSource);
+    const fragmentShader = compile(gl.FRAGMENT_SHADER, fragmentSource);
+    if (!vertexShader || !fragmentShader) {
+      canvas.hidden = true;
+      return;
+    }
+
+    const program = gl.createProgram();
+    if (!program) {
+      canvas.hidden = true;
+      return;
+    }
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.warn("Aurora program:", gl.getProgramInfoLog(program));
+      canvas.hidden = true;
+      return;
+    }
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "aPosition");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    const uniforms = {
+      resolution: gl.getUniformLocation(program, "uResolution"),
+      time: gl.getUniformLocation(program, "uTime"),
+      pointer: gl.getUniformLocation(program, "uPointer")
+    };
+
+    const state = {
+      width: 0,
+      height: 0,
+      time: 0,
+      last: 0,
+      raf: 0,
+      paused: isReduced(),
+      visible: true,
+      px: 0.5,
+      py: 0.5,
+      tx: 0.5,
+      ty: 0.5
+    };
+
+    const draw = (now) => {
+      if (now !== undefined) {
+        const delta = state.last ? Math.min(64, now - state.last) : 16;
+        state.last = now;
+        state.time += delta * 0.001;
+        state.px += (state.tx - state.px) * 0.035;
+        state.py += (state.ty - state.py) * 0.035;
+      }
+      gl.uniform1f(uniforms.time, state.time);
+      gl.uniform2f(uniforms.pointer, state.px, state.py);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const frame = (now) => {
+      state.raf = 0;
+      if (state.paused || !state.visible || document.hidden) return;
+      draw(now);
+      state.raf = window.requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (state.raf || state.paused || !state.visible || document.hidden) return;
+      state.last = 0;
+      state.raf = window.requestAnimationFrame(frame);
+    };
+
+    const stop = () => {
+      if (state.raf) window.cancelAnimationFrame(state.raf);
+      state.raf = 0;
+      state.last = 0;
+    };
+
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const width = Math.max(1, Math.round(rect.width * dpr));
+      const height = Math.max(1, Math.round(rect.height * dpr));
+      if (width === state.width && height === state.height) return;
+      state.width = width;
+      state.height = height;
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+      gl.uniform2f(uniforms.resolution, width, height);
+      draw();
+    };
+
+    resize();
+
+    if ("ResizeObserver" in window) {
+      const resizeObserver = new ResizeObserver(() => {
+        resize();
+        if (state.paused) draw();
+      });
+      resizeObserver.observe(host);
+    } else {
+      window.addEventListener("resize", resize);
+    }
+
+    window.addEventListener("pointermove", (event) => {
+      if (!finePointer.matches) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      state.tx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      state.ty = Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height));
+    }, { passive: true });
+
+    if ("IntersectionObserver" in window) {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          state.visible = entry.isIntersecting;
+          if (state.visible) start();
+          else stop();
+        });
+      }, { rootMargin: "120px" });
+      visibilityObserver.observe(host);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    auroraController = {
+      setPaused(paused) {
+        state.paused = paused;
+        if (paused) {
+          stop();
+          draw();
+        } else {
+          start();
+        }
+      }
+    };
+
+    if (state.paused) draw();
+    else start();
+  })();
+
+  /* ---------- filtros de curso ---------- */
+  const courseGrid = $("#course-grid");
+  const courseCards = $$(".course-card", courseGrid || document);
+  const courseChips = $$(".filter-chip");
+  const courseSearchInput = $("#course-search");
+  const courseCount = $("#course-count");
+  const courseEmpty = $("#course-empty");
+  const courseClear = $("#course-clear");
+  let activeCourseFilter = "todos";
+  let courseSearchTerm = "";
+
+  const courseIndex = new Map(courseCards.map((card) => [
+    card,
+    normalize(`${card.dataset.course || ""} ${card.textContent || ""}`)
+  ]));
+
+  function applyCourseFilters() {
+    if (!courseCards.length) return;
+    const term = normalize(courseSearchTerm);
+    let visible = 0;
+    courseCards.forEach((card) => {
+      const matchesCategory = activeCourseFilter === "todos" || card.dataset.category === activeCourseFilter;
+      const matchesSearch = !term || courseIndex.get(card).includes(term);
+      const show = matchesCategory && matchesSearch;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (courseCount) {
+      courseCount.textContent = `${visible} ${visible === 1 ? "curso encontrado" : "cursos encontrados"}`;
+    }
+    if (courseEmpty) courseEmpty.hidden = visible !== 0;
+  }
+
+  courseChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      activeCourseFilter = chip.dataset.filter || "todos";
+      courseChips.forEach((item) => {
+        const selected = item === chip;
+        item.classList.toggle("is-active", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      applyCourseFilters();
+    });
+  });
+
+  if (courseSearchInput) {
+    let searchTimer = 0;
+    courseSearchInput.addEventListener("input", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => {
+        courseSearchTerm = courseSearchInput.value;
+        applyCourseFilters();
+      }, 90);
+    });
+  }
+
+  if (courseClear) {
+    courseClear.addEventListener("click", () => {
+      activeCourseFilter = "todos";
+      courseSearchTerm = "";
+      if (courseSearchInput) courseSearchInput.value = "";
+      courseChips.forEach((chip) => {
+        const selected = chip.dataset.filter === "todos";
+        chip.classList.toggle("is-active", selected);
+        chip.setAttribute("aria-pressed", String(selected));
+      });
+      applyCourseFilters();
+    });
+  }
+
+  applyCourseFilters();
+
+  const courseSelect = $("#curso");
+  $$(".course-link").forEach((button) => {
+    button.addEventListener("click", () => {
+      const course = button.dataset.course || "";
+      if (courseSelect && course) {
+        const option = Array.from(courseSelect.options).find((item) => item.value === course || item.textContent.trim() === course);
+        if (option) courseSelect.value = option.value || option.textContent.trim();
+      }
+      const target = $("#matricula");
+      if (target) target.scrollIntoView({ behavior: isReduced() ? "auto" : "smooth", block: "start" });
+      showToast(`${course || "Curso"} pré-selecionado. 💚`);
+      window.setTimeout(() => {
+        const nameField = $("#nome");
+        if (nameField) nameField.focus({ preventScroll: true });
+      }, isReduced() ? 60 : 650);
+    });
+  });
+
+  /* ---------- depoimentos ---------- */
+  const testimonialTrack = $("#testimonial-track");
+  if (testimonialTrack) {
+    const scrollTrack = (direction) => {
+      const card = testimonialTrack.querySelector(".testimonial-card");
+      const gap = 16;
+      const distance = Math.max(260, (card ? card.getBoundingClientRect().width : 320) + gap);
+      testimonialTrack.scrollBy({ left: direction * distance, behavior: isReduced() ? "auto" : "smooth" });
+    };
+    const prev = $("#testimonial-prev");
+    const next = $("#testimonial-next");
+    if (prev) prev.addEventListener("click", () => scrollTrack(-1));
+    if (next) next.addEventListener("click", () => scrollTrack(1));
+    testimonialTrack.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        scrollTrack(1);
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        scrollTrack(-1);
+      }
+    });
+  }
+
+  /* ---------- FAQ ---------- */
+  const faqItems = $$(".faq-item");
+  faqItems.forEach((item) => {
+    const button = $(".faq-q", item);
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      faqItems.forEach((other) => {
+        const otherButton = $(".faq-q", other);
+        const open = other === item && willOpen;
+        other.classList.toggle("open", open);
+        if (otherButton) otherButton.setAttribute("aria-expanded", String(open));
+      });
+    });
+  });
+
+  /* ---------- teste vocacional ---------- */
+  const quizDialog = $("#quiz-dialog");
+  const quizOpen = $("#quiz-open");
+  const quizClose = $("#quiz-close");
+  const quizView = $("#quiz-view");
+  const quizResult = $("#quiz-result");
+  const quizStepLabel = $("#quiz-step-label");
+  const quizQuestion = $("#quiz-question");
+  const quizOptions = $("#quiz-options");
+  const quizProgress = $$(".quiz-progress span");
+  const quizResultBadge = $("#quiz-result-badge");
+  const quizResultTitle = $("#quiz-result-title");
+  const quizResultText = $("#quiz-result-text");
+  const quizResultCourses = $("#quiz-result-courses");
+  const quizResultCta = $("#quiz-result-cta");
+  const quizRestart = $("#quiz-restart");
+
+  const quizQuestions = [
+    {
+      question: "O que mais te dá energia?",
+      options: [
+        { area: "tecnologia", label: "Resolver problemas com lógica e tecnologia" },
+        { area: "saude", label: "Cuidar de pessoas e da saúde" },
+        { area: "educacao", label: "Ensinar, inspirar e transformar" },
+        { area: "gestao", label: "Organizar, liderar e fazer acontecer" },
+        { area: "criatividade", label: "Criar, imaginar e comunicar" }
       ]
     },
-    fernando: {
-      name: "Prof. Fernando Padova",
-      role: "Professor convidado · UniFecaf",
-      image: "assets/fernando-pixel.svg",
-      typing: "Fernando está digitando…",
-      greeting:
-        "Olá! Sou o Fernando Padova, professor de tecnologia e parceiro UniFecaf. 👋\n" +
-        "Pode perguntar sobre carreira, estudos, história, ciência ou qualquer curiosidade. Estou aqui para ajudar!",
-      suggestions: [
-        "Como começar em TI?",
-        "O que é a UniFecaf?",
-        "Me explica fotossíntese",
-        "Qual a capital da França?",
-        "Quero falar com a Lyra"
+    {
+      question: "Como você gosta de aprender?",
+      options: [
+        { area: "tecnologia", label: "Explorando ferramentas digitais e projetos" },
+        { area: "saude", label: "Com prática, ciência e contato humano" },
+        { area: "educacao", label: "Trocando conhecimento com pessoas" },
+        { area: "gestao", label: "Com metas, números e resultados" },
+        { area: "criatividade", label: "Com liberdade para experimentar" }
       ]
+    },
+    {
+      question: "Que futuro combina com você?",
+      options: [
+        { area: "tecnologia", label: "Trabalhar com inovação e soluções digitais" },
+        { area: "saude", label: "Melhorar a vida e o bem-estar das pessoas" },
+        { area: "educacao", label: "Transformar a educação e o futuro" },
+        { area: "gestao", label: "Liderar negócios e tomar decisões" },
+        { area: "criatividade", label: "Viver de ideias, marcas e espaços" }
+      ]
+    }
+  ];
+
+  const quizAreas = {
+    tecnologia: {
+      title: "Tecnologia",
+      text: "Você gosta de resolver problemas, criar soluções e entender como as coisas funcionam. A tecnologia pode ser o seu caminho — e o polo de Sorriso acompanha você desde o primeiro código.",
+      courses: [
+        { name: "Análise e Desenvolvimento de Sistemas", note: "Tecnólogo · EAD" },
+        { name: "Ciência de Dados", note: "Tecnólogo · EAD" },
+        { name: "Engenharia da Computação", note: "Bacharelado · Semipresencial" }
+      ],
+      cta: "Quero conversar sobre cursos de Tecnologia"
+    },
+    saude: {
+      title: "Saúde",
+      text: "Você se importa com o bem-estar das pessoas e quer fazer diferença de perto. A área da saúde combina ciência, cuidado e propósito — com práticas que aproximam teoria e atendimento.",
+      courses: [
+        { name: "Biomedicina", note: "Bacharelado · Semipresencial" },
+        { name: "Farmácia", note: "Bacharelado · Semipresencial" },
+        { name: "Nutrição", note: "Bacharelado · Semipresencial" }
+      ],
+      cta: "Quero conversar sobre cursos de Saúde"
+    },
+    educacao: {
+      title: "Educação",
+      text: "Você acredita no poder de ensinar e transformar vidas. Cursos de educação preparam para atuar com pessoas, escolas e comunidades — com espaço para propósito e criatividade.",
+      courses: [
+        { name: "Pedagogia", note: "Licenciatura · Semipresencial" },
+        { name: "Educação Física", note: "Licenciatura / Bacharelado · Semipresencial" }
+      ],
+      cta: "Quero conversar sobre cursos de Educação"
+    },
+    gestao: {
+      title: "Gestão",
+      text: "Você enxerga oportunidades, gosta de organizar e tomar decisões. A área de gestão prepara para liderar negócios, cuidar de números e transformar ideias em resultados.",
+      courses: [
+        { name: "Ciências Contábeis", note: "Bacharelado · EAD" },
+        { name: "Marketing", note: "Tecnólogo · EAD" }
+      ],
+      cta: "Quero conversar sobre cursos de Gestão"
+    },
+    criatividade: {
+      title: "Criatividade",
+      text: "Você tem ideias, sensibilidade e vontade de criar. Design e criatividade unem estética, estratégia e comunicação para dar forma a marcas, espaços e experiências.",
+      courses: [
+        { name: "Design Gráfico", note: "Tecnólogo · EAD" },
+        { name: "Design de Interiores", note: "Tecnólogo · Semipresencial" }
+      ],
+      cta: "Quero conversar sobre Design e Criatividade"
     }
   };
 
-  const transcripts = { lyra: [], fernando: [] };
-  const pendingReplies = { lyra: false, fernando: false };
-  let activePersona = "lyra";
+  let quizIndex = 0;
+  let quizAnswers = [];
 
-  function normalizeText(text) {
-    return text
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  const jokes = [
-    "Por que o computador foi ao médico? Porque estava com um vírus! 🦠😂",
-    "O que o programador falou quando finalmente acertou o bug? “Agora sim, isso é uma feature!” 🐛✨",
-    "Por que o robô não ri das piadas? Porque ele tem um circuito muito sério! 🤖😅",
-    "Qual é o cúmulo do programador? Escrever “funciona na minha máquina” e ir dormir. 😴💻"
-  ];
-
-  function recommendByAge(age) {
-    if (age >= 6 && age <= 9) {
-      return "Com " + age + " anos, a trilha Tech Kids é perfeita: jogos em blocos, lógica e robótica com sucata. 🧩\nA Robótica & Maker (8 a 13) também combina bastante!";
-    }
-    if (age >= 10 && age <= 13) {
-      return "Com " + age + " anos, a Code Kids é a mais indicada: games no Scratch, HTML, CSS e projetos em equipe. 🎮\nSe gostar de montar coisas, a Robótica & Maker também é uma ótima!";
-    }
-    if (age >= 14 && age <= 17) {
-      return "Com " + age + " anos, a Teen Dev é ideal: Python do zero, sites responsivos e portfólio para o futuro. 🚀\nSe a vibe for mais criativa, a Design & IA também combina!";
-    }
-    if (age >= 18) {
-      return "A partir dos 18, a Informática Essencial é ótima para dominar o computador do zero — Windows, Word, Excel e internet segura. 💻\nSe você já manda bem e quer criar, a Design & IA também é uma opção.";
-    }
-    return "As turmas kids começam aos 6 anos. Me conta a idade que eu sugiro a trilha certinha!";
-  }
-
-  function formatNumber(value) {
-    return value.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
-  }
-
-  function trySolveMath(rawText) {
-    const text = normalizeText(rawText);
-    if (/\d{5}-?\d{4}/.test(text)) return null; // não confunde telefone com conta
-
-    const match = text.match(/(\d+(?:[.,]\d+)?)\s*(mais|menos|dividido por|dividido|vezes|[+\-x*×÷\/])\s*(\d+(?:[.,]\d+)?)/);
-    if (!match) return null;
-
-    const hasCue = /(quanto|calcul|soma|resultado|total|conta|vezes|dividido|mais|menos)/.test(text);
-    const onlyExpression = /^[\s\d.,+\-x*×÷\/()]+$/.test(text);
-    if (!hasCue && !onlyExpression) return null;
-
-    const a = Number(match[1].replace(",", "."));
-    const b = Number(match[3].replace(",", "."));
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
-
-    const rawOp = match[2];
-    let op = rawOp;
-    if (rawOp === "mais") op = "+";
-    else if (rawOp === "menos" || rawOp === "-") op = "−";
-    else if (rawOp === "vezes" || rawOp === "x" || rawOp === "×" || rawOp === "*") op = "×";
-    else if (rawOp === "dividido por" || rawOp === "dividido" || rawOp === "÷" || rawOp === "/") op = "÷";
-
-    let result;
-    if (op === "+") result = a + b;
-    else if (op === "−") result = a - b;
-    else if (op === "×") result = a * b;
-    else {
-      if (b === 0) return "🧮 Divisão por zero não existe na matemática! 😅 Tente outro número.";
-      result = a / b;
-    }
-
-    const rounded = Math.round(result * 10000) / 10000;
-    return "🧮 " + formatNumber(a) + " " + op + " " + formatNumber(b) + " = " + formatNumber(rounded) + ". Quer testar outra conta?";
-  }
-
-  const knowledgeBase = [
-    {
-      keys: ["por que o ceu e azul", "porque o ceu e azul", "ceu azul", "cor do ceu"],
-      answer: "O céu parece azul porque a atmosfera espalha a luz azul do Sol em todas as direções — é o espalhamento de Rayleigh. 🌤️ No pôr do sol, a luz atravessa mais ar e as cores laranja e vermelha aparecem mais."
-    },
-    {
-      keys: ["sistema solar", "quantos planetas", "planetas do sistema", "maior planeta", "planeta mais quente"],
-      answer: "O Sistema Solar tem 8 planetas: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno. 🪐 Júpiter é o maior e Vênus é o mais quente. Plutão virou planeta anão em 2006. A Terra é o único planeta que conhecemos com vida!"
-    },
-    {
-      keys: ["lua"],
-      answer: "A Lua é o satélite natural da Terra e fica a cerca de 384 mil km de distância. 🌕 Ela não tem luz própria: reflete a luz do Sol. As fases da Lua acontecem conforme a posição dela em relação à Terra e ao Sol."
-    },
-    {
-      keys: ["buraco negro"],
-      answer: "Buraco negro é uma região do espaço com gravidade tão forte que nem a luz consegue escapar. 🕳️ Ele se forma quando uma estrela muito massiva colapsa. A primeira imagem de um buraco negro foi divulgada em 2019."
-    },
-    {
-      keys: ["dinossauro", "t-rex", "jurassico"],
-      answer: "Os dinossauros dominaram a Terra por cerca de 165 milhões de anos e sumiram há 66 milhões de anos, após um grande asteroide atingir o planeta. 🦖 As aves são descendentes de um grupo de dinossauros!"
-    },
-    {
-      keys: ["maior animal", "baleia azul", "baleia-azul"],
-      answer: "O maior animal do mundo é a baleia-azul: pode passar de 30 metros e pesar mais de 150 toneladas. 🐋 Só o coração dela pode ser do tamanho de um carro pequeno. E ela se alimenta de krill, uns camarõezinhos minúsculos."
-    },
-    {
-      keys: ["animal mais rapido", "guepardo", "falcao peregrino"],
-      answer: "O animal terrestre mais rápido é o guepardo, que alcança cerca de 100 km/h em corridas curtas. 🐆 No ar, o falcão-peregrino pode passar de 300 km/h durante um mergulho. Velocidade de outro nível!"
-    },
-    {
-      keys: ["fotossintese", "como as plantas produzem", "plantas produzem oxigenio"],
-      answer: "Na fotossíntese, as plantas usam luz do Sol, água e gás carbônico para produzir açúcar e liberar oxigênio. 🌱 As folhas são verdadeiras fábricas de energia! É por isso que as plantas são essenciais para a vida na Terra."
-    },
-    {
-      keys: ["coracao", "quantas vezes o coracao bate"],
-      answer: "O coração é um músculo que bombeia sangue para todo o corpo e bate cerca de 100 mil vezes por dia. ❤️ O sangue leva oxigênio e nutrientes às células. Em crianças, os batimentos costumam ser mais rápidos do que em adultos."
-    },
-    {
-      keys: ["cerebro", "neuronios"],
-      answer: "O cérebro controla pensamentos, movimentos, memórias e emoções. 🧠 Ele tem cerca de 86 bilhões de neurônios e muda quando você aprende algo novo. Dormir bem e praticar exercícios ajuda o cérebro a funcionar melhor."
-    },
-    {
-      keys: ["quantos ossos", "ossos do corpo", "esqueleto"],
-      answer: "Um adulto tem 206 ossos; um bebê nasce com cerca de 270, e alguns se fundem com o tempo. 🦴 Os ossos são vivos, produzem células do sangue e ficam mais fortes com alimentação saudável e exercício."
-    },
-    {
-      keys: ["agua", "h2o", "ciclo da agua"],
-      answer: "A água é formada por dois átomos de hidrogênio e um de oxigênio (H₂O). 💧 Cerca de 60% do corpo humano é água, e 71% da superfície da Terra é coberta por ela — mas só uma pequena parte é água doce disponível."
-    },
-    {
-      keys: ["vulcao", "lava", "magma"],
-      answer: "Vulcão é uma abertura na crosta terrestre por onde saem magma, cinzas e gases. 🌋 O magma é rocha derretida que fica abaixo da superfície; quando chega para fora, vira lava. Vulcões podem formar ilhas e deixar o solo muito fértil."
-    },
-    {
-      keys: ["terremoto", "placa tectonica"],
-      answer: "Terremotos acontecem quando placas da crosta terrestre se movimentam e liberam energia de repente. 🌎 A escala Richter mede a magnitude. Ainda não é possível prever terremotos com precisão, mas engenharia e construção segura salvam vidas."
-    },
-    {
-      keys: ["arco-iris", "por que chove", "trovao", "raio e trovao", "por que o raio"],
-      answer: "A chuva faz parte do ciclo da água: ela evapora, forma nuvens e cai de novo. 🌧️ O arco-íris aparece quando a luz do Sol atravessa gotinhas de água e se separa em várias cores. O trovão é o som do ar se expandindo por causa do raio."
-    },
-    {
-      keys: ["descobriu o brasil", "descobrimento do brasil", "cabral"],
-      answer: "O Brasil foi oficialmente “descoberto” pelos portugueses em 1500, quando Pedro Álvares Cabral chegou à costa da Bahia. 🇧🇷 Antes disso, milhões de indígenas já viviam aqui. A capital é Brasília desde 1960."
-    },
-    {
-      keys: ["capital do brasil"],
-      answer: "A capital do Brasil é Brasília, desde 1960. 🇧🇷 Antes dela, o Rio de Janeiro foi capital. Brasília foi planejada e construída no centro do país para aproximar o governo de todas as regiões."
-    },
-    {
-      keys: ["capital da franca", "paris"],
-      answer: "A capital da França é Paris! 🗼 A cidade é famosa pela Torre Eiffel, pelo Museu do Louvre e pelo rio Sena. Também é um dos destinos turísticos mais visitados do mundo."
-    },
-    {
-      keys: ["maior pais", "russia", "maior oceano", "oceano pacifico"],
-      answer: "O maior país do mundo é a Rússia, com cerca de 17 milhões de km². 🌍 O maior oceano é o Pacífico, que cobre mais de 30% da superfície terrestre. O ponto mais profundo conhecido fica na Fossa das Marianas."
-    },
-    {
-      keys: ["maior montanha", "monte everest", "everest"],
-      answer: "A montanha mais alta do mundo é o Monte Everest, com 8.849 metros acima do nível do mar. 🏔️ Ele fica na cordilheira do Himalaia, entre o Nepal e a China. Escalar o Everest é um desafio extremo!"
-    },
-    {
-      keys: ["maior rio", "rio amazonas", "floresta amazonica", "amazonia"],
-      answer: "O rio Amazonas é o maior do mundo em volume de água, e a Amazônia é a maior floresta tropical do planeta. 🌳 Ela ajuda a regular o clima, guarda uma biodiversidade gigante e é fundamental para o equilíbrio ambiental."
-    },
-    {
-      keys: ["piramide", "egito", "farao", "mumia"],
-      answer: "As pirâmides do Egito foram construídas há mais de 4.500 anos como tumbas de faraós. 🏺 A Grande Pirâmide de Gizé é a única das Sete Maravilhas do Mundo Antigo que ainda existe. Os egípcios também criaram a escrita hieroglífica."
-    },
-    {
-      keys: ["imperio romano", "romanos", "roma"],
-      answer: "Roma foi o centro de um império que dominou boa parte da Europa, do norte da África e do Oriente Médio. 🏛️ Os romanos criaram aquedutos, estradas e leis que influenciam o mundo até hoje. O Coliseu podia receber dezenas de milhares de pessoas."
-    },
-    {
-      keys: ["quantos anos tem a terra", "idade da terra", "quantos anos tem o universo", "idade do universo", "quantos anos tem o sol", "idade do sol"],
-      answer: "A Terra tem cerca de 4,54 bilhões de anos, o Sol uns 4,6 bilhões e o universo cerca de 13,8 bilhões. 🌌 A idade da Terra é calculada estudando rochas e meteoritos. Já a do universo é estimada pela expansão das galáxias."
-    },
-    {
-      keys: ["quem inventou o computador", "primeiro computador", "charles babbage", "ada lovelace"],
-      answer: "O primeiro projeto de computador mecânico foi de Charles Babbage, no século XIX. 💻 Ada Lovelace escreveu instruções para essa máquina e é considerada a primeira programadora. O computador eletrônico moderno surgiu na década de 1940."
-    },
-    {
-      keys: ["o que e um algoritmo", "o que e algoritmo"],
-      answer: "Algoritmo é uma sequência de passos para resolver um problema. 🤖 Receitas de bolo, mapas de caminho e a programação de um jogo usam algoritmos. Quanto mais claro o passo a passo, mais fácil o computador entender."
-    },
-    {
-      keys: ["como funciona a internet", "o que e internet", "o que e a internet"],
-      answer: "A internet é uma rede mundial de computadores que trocam dados entre si. 🌐 Quando você abre um site, seu dispositivo envia um pedido e recebe informações de um servidor. Cabos, satélites e protocolos como o TCP/IP fazem essa conexão funcionar."
-    },
-    {
-      keys: ["o que e html", "o que e css", "o que e python"],
-      answer: "HTML é a linguagem que estrutura o conteúdo de uma página; CSS cuida do visual; Python é uma linguagem de programação usada em jogos, ciência, sites e IA. 💻 Cada uma tem um papel — e dá para começar a aprender brincando!"
-    },
-    {
-      keys: ["substantivo", "verbo", "gramatica"],
-      answer: "Substantivo nomeia seres, lugares, objetos e ideias — como “aluno”, “escola”, “robô” e “amizade”. 📚 Verbo indica ação, estado ou fenômeno, como “estudar”, “ser” e “chover”. A gramática é o manual de instruções da língua!"
-    },
-    {
-      keys: ["rima", "poesia", "poema"],
-      answer: "Rima é a semelhança de sons no fim ou no interior dos versos. ✍️ Um poema pode ter rima e ritmo, mas também pode ser livre. Brincar com palavras ajuda a soltar a criatividade — tenta rimar “robô” com “só”!"
-    },
-    {
-      keys: ["musica", "instrumento musical"],
-      answer: "A música combina sons, ritmos e silêncios. 🎵 Cada instrumento produz ondas sonoras diferentes, e o cérebro adora encontrar padrões nelas. Aprender música também ajuda na concentração e na memória."
-    },
-    {
-      keys: ["futebol", "copa do mundo", "esporte"],
-      answer: "O futebol é o esporte mais popular do mundo: dois times tentam marcar gols com uma bola. ⚽ A Copa do Mundo acontece a cada quatro anos e reúne seleções de vários países. Praticar esporte faz bem para o corpo e para a cabeça!"
-    },
-    {
-      keys: ["como estudar", "dica de estudo", "dever de casa", "tarefa de casa", "prova escolar", "prova de escola", "estudar para a prova"],
-      answer: "Para estudar melhor, divida a matéria em partes pequenas, faça pausas e tente explicar o que aprendeu para alguém. 📚 Resumos, exercícios e uma boa noite de sono ajudam a memória. E errar faz parte do processo!"
-    },
-    {
-      keys: ["amizade", "estou triste", "medo", "ansiedade", "emocoes"],
-      answer: "Amizade é construída com respeito, escuta e presença. 💜 Sentimentos como tristeza, medo e alegria são normais. Se algo estiver pesando, conversar com alguém de confiança — família, professor ou amigo — é um ótimo primeiro passo."
-    },
-    {
-      keys: ["qual e o sentido da vida", "sentido da vida", "para que a gente vive"],
-      answer: "Segundo “O Guia do Mochileiro das Galáxias”, a resposta é 42. 😄 Falando sério: cada pessoa constrói sentido com o que ama, aprende e compartilha. Qual é o seu jeito de deixar o mundo mais legal?"
-    },
-    {
-      keys: ["voce dorme", "voce come", "voce sonha", "comida favorita"],
-      answer: "Eu sou um robô de pixel art, então não durmo nem como. 🤖 Minha “energia” vem da curiosidade e das perguntas de vocês! Mas eu adoro imaginar como seria provar um brigadeiro — deve ser bom demais."
-    },
-    {
-      keys: ["conta uma historia", "me conta uma historia", "historia legal"],
-      answer: "Era uma vez um robô chamado Byte que morava dentro de um computador antigo. Um dia, uma aluna chamada Bia digitou: “Quer aprender a criar jogos?”. O Byte ficou tão animado que organizou seus circuitos em forma de coração. ❤️ Juntos, criaram um jogo em que as estrelas dançavam conforme o código. Moral da história: curiosidade + prática = magia!"
-    }
-  ];
-
-  function matchesKnowledgeKey(text, key) {
-    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("(^|[^a-z0-9])" + escaped + "([^a-z0-9]|$)").test(text);
-  }
-
-  function findKnowledge(text) {
-    return knowledgeBase.find((item) =>
-      item.keys.some((key) => matchesKnowledgeKey(text, key))
-    );
-  }
-
-  function buildAnyAnswer(rawText, isFernando) {
-    const clean = rawText.replace(/\s+/g, " ").replace(/^[\s?!.,]+|[\s?!.,]+$/g, "").trim();
-    const subject = clean.length > 80 ? clean.slice(0, 77).trim() + "…" : (clean || "essa pergunta");
-
-    const options = isFernando
-      ? [
-          "Boa pergunta! Sobre “{subject}”, meu conselho de professor é olhar para a origem, o funcionamento e as aplicações. 📚 Um bom caminho é pesquisar, anotar as dúvidas e explicar o que entendeu com suas palavras. Assim o aprendizado gruda. Quer que eu te ajude a montar um roteiro?",
-          "Ótima curiosidade! “{subject}” é o tipo de tema que rende um bom estudo. 🎓 Eu começaria por uma pergunta menor, buscaria uma fonte confiável e compararia com um exemplo do dia a dia. Se quiser, transformo isso em um mini-plano de estudos.",
-          "Gostei da pergunta! Sobre “{subject}”, minha dica é não decorar no susto: entenda a ideia central, pratique com exemplos e revise depois. 💡 E se algo parecer difícil, divida em partes. É assim que a gente aprende de verdade."
-        ]
-      : [
-          "Boa! “{subject}” é daqueles assuntos que ficam mais interessantes quando a gente olha para três camadas: o que acontece, por que acontece e como isso aparece no dia a dia. 🤖 Minha resposta de robô curiosa é que toda pergunta dessas tem uma pista na ciência, outra na história e outra na criatividade. Quer que eu te ajude a investigar por qual começar?",
-          "Adorei a pergunta! Sobre “{subject}”, eu começaria observando exemplos, comparando com algo que já conheço e testando uma ideia. 🔍 É assim que a curiosidade vira descoberta. Se você me contar o que já sabe sobre o assunto, eu deixo a resposta ainda mais sob medida!",
-          "“{subject}” rende uma boa conversa! 🚀 Minha resposta: nenhum assunto é pequeno demais quando a gente faz boas perguntas. Dá para olhar pela ciência, pela tecnologia ou pelo lado humano — e cada caminho revela uma parte diferente. Qual desses você quer explorar primeiro?",
-          "Boa! Você me fez pensar em “{subject}”. 🤔 Minha resposta de robô: tudo fica mais claro quando dividimos a pergunta em partes menores — o que é, como funciona e onde aparece. Depois, um exemplo prático vale mais que mil palavras. Quer testar esse método comigo?"
-        ];
-
-    const seed = Array.from(clean).reduce((total, char) => total + char.charCodeAt(0), 0);
-    return options[seed % options.length].replace(/\{subject\}/g, subject);
-  }
-
-  /* =========================================================
-     Terminais secretos dos avatares (easter eggs)
-     ========================================================= */
-
-  const terminalTrain = [
-    "          (  ) (  )",
-    "           ) (   ) (",
-    "          (  ) (  )",
-    "       ______________________________",
-    "  ____/  __________________________  \\",
-    " | o  o |  |  o  o  o  o  o  o  o |  |",
-    " |______|__|______________________|__|",
-    "    (O)      (O)      (O)      (O)"
-  ].join("\n");
-
-  const terminalFortunes = [
-    "Quem pergunta aprende duas vezes: uma ao perguntar e outra ao descobrir.",
-    "Um bug é só uma oportunidade de aprender com sotaque de erro.",
-    "A curiosidade é o Wi-Fi da alma: conecta você a mundos novos.",
-    "Não existe pergunta boba, só resposta sem imaginação.",
-    "O café do professor tem poderes. Use com moderação. ☕",
-    "Se a vida te der limões, programe um limonada.exe."
-  ];
-
-  function escapeRegExp(value) {
-    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  function getTerminalArgument(rawText, triggers) {
-    const source = String(rawText || "").trim();
-    for (const trigger of triggers) {
-      const pattern = new RegExp(
-        "^\\s*(?:\\$\\s*)?" + escapeRegExp(trigger) + "(?:\\s+|[:,-]\\s*|$)(.*)$",
-        "i"
-      );
-      const match = source.match(pattern);
-      if (match) return match[1].trim().slice(0, 80);
-    }
-    return "";
-  }
-
-  function terminalClock() {
-    return new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
-  }
-
-  function terminalFullDate() {
-    return new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeStyle: "medium" }).format(new Date());
-  }
-
-  function terminalCalendarLines() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(now);
-    const firstWeekday = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
-    const cells = [];
-
-    for (let i = 0; i < firstWeekday; i += 1) cells.push("   ");
-    for (let day = 1; day <= totalDays; day += 1) cells.push(String(day).padStart(3, " "));
-
-    const weeks = [];
-    for (let i = 0; i < cells.length; i += 7) {
-      weeks.push(cells.slice(i, i + 7).join(" "));
-    }
-
-    return [
-      "     " + monthName,
-      " dom seg ter qua qui sex sab",
-      ...weeks
-    ];
-  }
-
-  const terminalCommands = [
-    {
-      id: "cmatrix",
-      triggers: ["cmatrix", "matrix"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ cmatrix",
-      tone: "matrix",
-      mode: "matrix",
-      duration: 20000,
-      reply: () => "Modo Matrix ativado! 🟩 O avatar abriu um terminal com a chuva de código do cmatrix. Digite de novo para outra sessão — ou tente neofetch, sl e htop."
-    },
-    {
-      id: "neofetch",
-      triggers: ["neofetch"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ neofetch",
-      tone: "matrix",
-      lines: () => [
-        "     ┌─────────┐      aluno@techmundo",
-        "     │  ●   ●  │      ----------------",
-        "     │    ▽    │      OS: TechMundo OS 3.0",
-        "     └──┬───┬──┘      Host: Sala de Aula 42",
-        "        │   │         Kernel: curiosidade-6.1",
-        "     ┌──┴───┴──┐      Shell: lyra-shell 2.0",
-        "     │   ███   │      CPU: Pixel Core x8",
-        "     └─────────┘      RAM: 16 GB de imaginação"
-      ],
-      reply: () => "Neofetch concluído! 🖥️ O avatar mostrou o sistema: TechMundo OS, 16 GB de imaginação e uma queda enorme por tecnologia."
-    },
-    {
-      id: "htop",
-      triggers: ["htop"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ htop",
-      tone: "matrix",
-      lines: () => [
-        "  CPU[|||||||||||||||||||       62.4%]   MEM[|||||||||     5.2G/16G]",
-        "  PID   USER      CPU%   MEM%   COMMAND",
-        "  1024  lyra      24.1    3.2   cmatrix",
-        "  2048  aluno      8.7    1.4   primeiro-jogo.py",
-        "  3141  fernando   4.2    2.1   aula.py",
-        "  4096  root       0.3    0.2   curiosidade.service",
-        "",
-        "  F1 Ajuda  F2 Setup  F3 Buscar  F10 Sair"
-      ],
-      reply: () => "O htop está rodando no avatar! 📊 Processos ativos: Lyra, curiosidade e um primeiro-jogo.py cheio de vontade. O tédio está com 0% de CPU."
-    },
-    {
-      id: "sl",
-      triggers: ["sl"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ sl",
-      tone: "amber",
-      mode: "train",
-      duration: 14000,
-      reply: () => "Você digitou `sl` em vez de `ls`? 🚂 Acontece com todo mundo! O trem passou pelo terminal. Tenta `ls` de novo — ou fica olhando o trem."
-    },
-    {
-      id: "cowsay",
-      triggers: ["cowsay"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ cowsay",
-      tone: "matrix",
-      lines: ({ args }) => {
-        const message = (args || "Muuu! A TechMundo aprova esta mensagem.").slice(0, 29);
-        return [
-          "  _____________________________",
-          "< " + message.padEnd(29, " ") + " >",
-          "  -----------------------------",
-          "         \\   ^__^",
-          "          \\  (oo)\\_______",
-          "             (__)\\       )\\/\\",
-          "                 ||----w |",
-          "                 ||     ||"
-        ];
-      },
-      reply: () => "A vaquinha do `cowsay` mandou o recado! 🐄 Ela aprova a sua curiosidade e pede para tentar `fortune` também."
-    },
-    {
-      id: "fortune",
-      triggers: ["fortune"],
-      anywhere: true,
-      title: "aluno@techmundo:~$ fortune",
-      tone: "purple",
-      lines: () => {
-        const quote = terminalFortunes[Math.floor(Math.random() * terminalFortunes.length)];
-        return ["", "  " + quote, ""];
-      },
-      reply: () => "O biscoito da sorte do terminal falou! 🥠 Curiosidade é o melhor atalho para aprender algo novo."
-    },
-    {
-      id: "sudo",
-      triggers: ["sudo"],
-      title: "aluno@techmundo:~$ sudo",
-      tone: "amber",
-      lines: () => [
-        "[sudo] senha para aluno:",
-        "********",
-        "Permissão negada: o café é do professor. ☕",
-        "",
-        "Brincadeira! No terminal do avatar você tem superpoderes.",
-        "Mas nada de usar sudo para apagar arquivos de verdade. 😄"
-      ],
-      reply: () => "O `sudo` pediu a senha, mas o café é do professor. ☕ Brincadeira! Aqui os superpoderes são liberados — com responsabilidade, claro."
-    },
-    {
-      id: "rm",
-      triggers: ["rm -rf", "rm -r", "rm"],
-      title: "aluno@techmundo:~$ rm -rf",
-      tone: "red",
-      lines: () => [
-        "⚠  CUIDADO: rm -rf apaga arquivos de verdade!",
-        "",
-        "$ rm -rf /",
-        "Operação bloqueada pelo modo seguro da TechMundo.",
-        "Aqui a gente apaga bugs, não arquivos. 🛡"
-      ],
-      reply: () => "Epa! 🛡 O comando `rm -rf` foi bloqueado pelo modo seguro do avatar. Apagar arquivos de verdade não é brincadeira — aqui só apagamos bugs!"
-    },
-    {
-      id: "ls",
-      triggers: ["ls"],
-      title: "aluno@techmundo:~$ ls",
-      tone: "matrix",
-      lines: () => [
-        "Desktop    Documentos    Downloads    Musicas",
-        "Projetos   anotacoes.txt  lyra.py",
-        "",
-        "Projetos:",
-        "  jogo-do-espaco/    portfolio/    robo-que-desenha/",
-        "",
-        "6 pastas, 2 arquivos e 0 bugs visíveis. 🕵️"
-      ],
-      reply: () => "O `ls` mostrou as pastas do avatar. 📂 Tem projeto de jogo, portfólio e até um robô que desenha. Nenhum arquivo secreto... por enquanto."
-    },
-    {
-      id: "dir",
-      triggers: ["dir"],
-      title: "C:\\Users\\aluno> dir",
-      tone: "blue",
-      lines: () => [
-        " O volume na unidade C não tem nome.",
-        " O número de série do volume é TECH-2026",
-        "",
-        " Diretório de C:\\Users\\aluno",
-        "",
-        "10/12/2026  09:42    <DIR>          Desktop",
-        "10/12/2026  09:42    <DIR>          Documentos",
-        "10/12/2026  09:42             1.024 ideias.txt",
-        "               3 arquivo(s)      1.024 bytes"
-      ],
-      reply: () => "Comando `dir` executado no estilo Windows! 📁 O avatar encontrou Desktop, Documentos e um ideias.txt de 1 KB — pouco espaço para tanta criatividade."
-    },
-    {
-      id: "pwd",
-      triggers: ["pwd"],
-      title: "aluno@techmundo:~$ pwd",
-      tone: "matrix",
-      lines: () => [
-        "/home/aluno/techmundo",
-        "",
-        "Você está na pasta da curiosidade. Caminho absoluto para aprender!"
-      ],
-      reply: () => "O `pwd` revelou o caminho: /home/aluno/techmundo. 📍 Literalmente dentro da pasta da curiosidade!"
-    },
-    {
-      id: "whoami",
-      triggers: ["whoami"],
-      title: "aluno@techmundo:~$ whoami",
-      tone: "matrix",
-      lines: ({ isFernando }) => [
-        isFernando ? "fernando" : "lyra",
-        "uid=1000(aluno) gid=1000(aluno)",
-        "groups=curiosidade,techmundo,aprendizado",
-        "",
-        isFernando ? "Professor convidado, modo aula ativado." : "Robô curiosa, modo perguntas ativado."
-      ],
-      reply: (isFernando) => isFernando
-        ? "O `whoami` respondeu: fernando. 🎓 Professor convidado, modo aula ativado e café em mãos."
-        : "O `whoami` respondeu: lyra. 🤖 Robô curiosa, modo perguntas ativado e zero vontade de dormir."
-    },
-    {
-      id: "date",
-      triggers: ["date"],
-      title: "aluno@techmundo:~$ date",
-      tone: "matrix",
-      lines: () => [
-        terminalFullDate(),
-        "",
-        "Fuso horário: America/Sao_Paulo",
-        "Tempo restante para aprender: o resto da vida. ⏳"
-      ],
-      reply: () => "O comando `date` mostrou a data e a hora atuais. 📅 O relógio do avatar está sincronizado com a sua curiosidade."
-    },
-    {
-      id: "cal",
-      triggers: ["cal"],
-      title: "aluno@techmundo:~$ cal",
-      tone: "matrix",
-      lines: () => terminalCalendarLines(),
-      reply: () => "O `cal` abriu o calendário do mês. 🗓️ Cada dia é uma página nova para aprender algo — e hoje já começou bem!"
-    },
-    {
-      id: "uname",
-      triggers: ["uname"],
-      title: "aluno@techmundo:~$ uname -a",
-      tone: "matrix",
-      lines: () => [
-        "Linux techmundo 6.1.0-pixel #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
-        "",
-        "Kernel: curiosidade-6.1.0",
-        "Arquitetura: pixel-x86_64",
-        "Uptime: desde o primeiro \"oi\". 💜"
-      ],
-      reply: () => "O `uname` contou tudo sobre o sistema: Linux, kernel da curiosidade e arquitetura pixel-x86_64. 🐧 Tecnologia de verdade, em pixel art."
-    },
-    {
-      id: "systeminfo",
-      triggers: ["systeminfo"],
-      title: "C:\\Users\\aluno> systeminfo",
-      tone: "blue",
-      lines: () => [
-        "Host Name:        TECHMUNDO-PC",
-        "OS Name:          Microsoft Windows 11 Education",
-        "OS Version:       10.0.26100 N/A Build 26100",
-        "System Model:     Pixel Book 3000",
-        "Processor:        Curious Core i7 @ 3.20 GHz",
-        "Total Physical Memory: 16.384 MB"
-      ],
-      reply: () => "O `systeminfo` mostrou a ficha do PC do avatar: Windows 11 Education, Pixel Book 3000 e 16 GB de memória. 💻 Configuração aprovada!"
-    },
-    {
-      id: "winver",
-      triggers: ["winver"],
-      title: "C:\\Users\\aluno> winver",
-      tone: "blue",
-      lines: () => [
-        "Windows 11 — Versão 24H2 (Compilação 26100)",
-        "© TechMundo. Todos os pixels reservados.",
-        "",
-        "Este Windows é fictício e roda dentro de um avatar. 😄"
-      ],
-      reply: () => "`winver` aberto! 🪟 Windows 11, compilação 26100, edição Education. E o melhor: roda dentro de um avatar em pixel art."
-    },
-    {
-      id: "ver",
-      triggers: ["ver"],
-      title: "C:\\Users\\aluno> ver",
-      tone: "blue",
-      lines: () => [
-        "Microsoft Windows [versão 10.0.26100.2314]"
-      ],
-      reply: () => "Versão do Windows confirmada: 10.0.26100.2314. 🪟 Tudo atualizado no avatar!"
-    },
-    {
-      id: "ping",
-      triggers: ["ping"],
-      title: "C:\\Users\\aluno> ping techmundo.com.br",
-      tone: "blue",
-      lines: () => [
-        "Disparando techmundo.com.br [192.0.2.42] com 32 bytes de dados:",
-        "Resposta de 192.0.2.42: bytes=32 tempo=12ms TTL=64",
-        "Resposta de 192.0.2.42: bytes=32 tempo=11ms TTL=64",
-        "Resposta de 192.0.2.42: bytes=32 tempo=13ms TTL=64",
-        "Resposta de 192.0.2.42: bytes=32 tempo=12ms TTL=64",
-        "",
-        "Estatísticas do Ping: 4 enviados, 4 recebidos, 0% perda"
-      ],
-      reply: () => "Ping concluído! 📡 4 pacotes enviados, 4 recebidos, 0% de perda. A conexão com a curiosidade está excelente."
-    },
-    {
-      id: "ipconfig",
-      triggers: ["ipconfig"],
-      anywhere: true,
-      title: "C:\\Users\\aluno> ipconfig",
-      tone: "blue",
-      lines: () => [
-        "Adaptador Ethernet Wi-Fi:",
-        "  Endereço IPv4. . . . . . . . . : 192.168.0.42",
-        "  Máscara de Sub-rede . . . . . . : 255.255.255.0",
-        "  Gateway Padrão. . . . . . . . . : 192.168.0.1",
-        "  DNS Primário. . . . . . . . . . : 8.8.8.8",
-        "",
-        "Mídia: conectado. Velocidade: 1 Gbps de imaginação."
-      ],
-      reply: () => "O `ipconfig` mostrou o IP do avatar: 192.168.0.42. 🌐 Conexão estável, DNS 8.8.8.8 e 1 Gbps de imaginação."
-    },
-    {
-      id: "tasklist",
-      triggers: ["tasklist"],
-      anywhere: true,
-      title: "C:\\Users\\aluno> tasklist",
-      tone: "blue",
-      lines: () => [
-        "Nome da imagem         PID   Sessão   Uso de memória",
-        "System Idle Process      0   Services        8 K",
-        "explorer.exe          1024   Console    48.120 K",
-        "notepad.exe           2048   Console     6.400 K",
-        "msedge.exe            3141   Console   112.800 K",
-        "cmatrix.exe           4096   Console    12.288 K",
-        "",
-        "5 processos ativos. O tédio não aparece na lista."
-      ],
-      reply: () => "O `tasklist` listou os processos do avatar. 📋 Explorer, Notepad, Edge e o cmatrix estão rodando. O tédio? Nem aparece na lista."
-    },
-    {
-      id: "ps",
-      triggers: ["ps"],
-      title: "aluno@techmundo:~$ ps",
-      tone: "matrix",
-      lines: () => [
-        "  PID TTY          TIME CMD",
-        " 1024 pts/0    00:00:12 lyra",
-        " 2048 pts/0    00:00:03 python3 jogo.py",
-        " 3141 pts/1    00:00:01 fernando-aula",
-        " 4096 pts/2    00:00:00 ps"
-      ],
-      reply: () => "O `ps` mostrou os processos do avatar: Lyra, um jogo em Python e a aula do Fernando. 🧠 Tudo rodando tranquilo!"
-    },
-    {
-      id: "chkdsk",
-      triggers: ["chkdsk"],
-      anywhere: true,
-      title: "C:\\> chkdsk C: /f",
-      tone: "blue",
-      mode: "progress",
-      lines: () => [
-        "O tipo do sistema de arquivos é NTFS.",
-        "",
-        "Fase 1: verificando arquivos básicos...",
-        "Fase 2: verificando índices...",
-        "Fase 3: verificando setores...",
-        "",
-        "Windows verificou o sistema de arquivos e não encontrou problemas.",
-        "0 KB de espaço em disco com defeito."
-      ],
-      reply: () => "`chkdsk` finalizado! ✅ Nenhum problema encontrado no disco do avatar. Todos os pixels estão no lugar."
-    },
-    {
-      id: "sfc",
-      triggers: ["sfc /scannow", "sfc"],
-      anywhere: true,
-      title: "C:\\> sfc /scannow",
-      tone: "blue",
-      mode: "progress",
-      lines: () => [
-        "Ferramenta de Verificação de Arquivos do Sistema",
-        "Iniciando a verificação do sistema...",
-        "Verificação 100% concluída.",
-        "",
-        "Windows Resource Protection não encontrou violações de integridade."
-      ],
-      reply: () => "`sfc /scannow` concluído! 🛠️ Nenhuma violação de integridade. O sistema do avatar está saudável e pronto para mais perguntas."
-    },
-    {
-      id: "notepad",
-      triggers: ["notepad"],
-      anywhere: true,
-      title: "C:\\> notepad",
-      tone: "amber",
-      lines: () => [
-        "Bloco de Notas — sem título",
-        "---------------------------",
-        "",
-        "Oi! Este é o Bloco de Notas do avatar.",
-        "Escreva algo incrível...",
-        "ou apenas digite cmatrix no chat. 😉",
-        "",
-        "[Salvo automaticamente na imaginação]"
-      ],
-      reply: () => "O Bloco de Notas abriu! 📝 O avatar escreveu: “Escreva algo incrível”. E digitar `cmatrix` no chat conta como algo incrível."
-    },
-    {
-      id: "calc",
-      triggers: ["calc"],
-      anywhere: true,
-      title: "C:\\> calc",
-      tone: "blue",
-      lines: () => [
-        "Calculadora do Windows",
-        "------------------------",
-        "7 × 8 = 56",
-        "",
-        "Sim, a mesma conta do chat. 😄",
-        "Quer tentar 12 × 12? Digite no chat!"
-      ],
-      reply: () => "A Calculadora do Windows abriu! 🧮 7 × 8 = 56. Quer testar outra conta? Eu também respondo direto no chat."
-    },
-    {
-      id: "mspaint",
-      triggers: ["mspaint", "paint"],
-      anywhere: true,
-      title: "C:\\> mspaint",
-      tone: "amber",
-      lines: () => [
-        "Paint — pixel art",
-        "Pincel: 1 px   Cor: #38F28F",
-        "",
-        "   ▄▄▄▄▄",
-        "  █ ^.^ █",
-        "  █  ω  █",
-        "   ▀▀▀▀▀",
-        "",
-        "Salvando como lyra-pixel.png..."
-      ],
-      reply: () => "O Paint abriu! 🎨 O avatar desenhou um robô em pixel art e salvou como lyra-pixel.png. Obra-prima microscópica."
-    },
-    {
-      id: "explorer",
-      triggers: ["explorer.exe", "explorer"],
-      title: "C:\\> explorer",
-      tone: "blue",
-      lines: () => [
-        "C:\\Users\\aluno\\Projetos",
-        "",
-        "├── primeiro-jogo",
-        "├── portfolio",
-        "├── robo-que-desenha",
-        "└── lyra.py",
-        "",
-        "Windows Explorer abriu a pasta de projetos."
-      ],
-      reply: () => "O Explorador de Arquivos abriu a pasta de projetos! 📁 Tem jogo, portfólio e robô que desenha. Só falta o projeto com o seu nome."
-    },
-    {
-      id: "shutdown",
-      triggers: ["shutdown"],
-      anywhere: true,
-      title: "C:\\> shutdown /s /t 5",
-      tone: "amber",
-      duration: 11000,
-      lines: () => [
-        "C:\\> shutdown /s /t 5",
-        "Desligando em 5... 4... 3...",
-        "2... 1...",
-        "",
-        "Brincadeira! O único que desliga aqui é o tédio. 😄"
-      ],
-      reply: () => "Quase desliguei tudo! 😄 Brincadeira: o `shutdown` é só uma animação. O avatar continua ligado e pronto para a próxima pergunta."
-    },
-    {
-      id: "format",
-      triggers: ["format"],
-      anywhere: true,
-      title: "C:\\> format C:",
-      tone: "red",
-      lines: () => [
-        "⚠ AVISO: formatar apaga tudo!",
-        "",
-        "C:\\> format C:",
-        "Verificando o disco...",
-        "Operação cancelada pelo modo seguro da TechMundo.",
-        "Nenhum pixel foi machucado. 😅"
-      ],
-      reply: () => "Comando `format` bloqueado! 🛡 Formatar apaga tudo de verdade, então o modo seguro do avatar entrou em ação. Nenhum pixel foi machucado."
-    },
-    {
-      id: "echo",
-      triggers: ["echo"],
-      title: "aluno@techmundo:~$ echo",
-      tone: "matrix",
-      lines: ({ args }) => [args || "Olá, TechMundo!"],
-      reply: () => "O `echo` repetiu a sua mensagem no terminal! 🗣️ Ele é simples assim: você fala, ele ecoa. Que tal mandar um “echo Eu amo tecnologia”?"
-    },
-    {
-      id: "help",
-      triggers: ["help"],
-      title: "aluno@techmundo:~$ help",
-      tone: "matrix",
-      duration: 17000,
-      lines: () => [
-        "Linux:  cmatrix  neofetch  htop  sl  cowsay  fortune",
-        "        ls  pwd  whoami  date  cal  uname  ping  tree",
-        "Windows: ipconfig  tasklist  chkdsk  notepad  calc",
-        "         mspaint  explorer  shutdown  winget  powershell",
-        "Extras:  sudo  rm -rf  python  git  ssh  curl  echo"
-      ],
-      reply: () => "Comandos secretos liberados! 🕹️ Experimente cmatrix, neofetch, sl, htop, ipconfig, notepad, cowsay ou help. O avatar abre um terminal para cada um."
-    },
-    {
-      id: "vim",
-      triggers: ["vim"],
-      title: "aluno@techmundo:~$ vim",
-      tone: "matrix",
-      lines: () => [
-        "Vim — modo NORMAL",
-        "~",
-        "~",
-        "~",
-        "\"techmundo.txt\" [Novo arquivo]",
-        "",
-        "Dica: para sair, digite :q!",
-        "Mas por que sair de um terminal tão legal?"
-      ],
-      reply: () => "Vim aberto! ⌨️ O avatar está no modo NORMAL. Para sair, digite :q! — o clássico desafio de todo programador."
-    },
-    {
-      id: "nano",
-      triggers: ["nano"],
-      title: "aluno@techmundo:~$ nano",
-      tone: "matrix",
-      lines: () => [
-        "GNU nano 7.2    segredos.txt",
-        "",
-        "Oi! Este é o editor nano.",
-        "Salve com Ctrl+O e saia com Ctrl+X.",
-        "",
-        "^G Ajuda   ^O Salvar   ^X Sair"
-      ],
-      reply: () => "Nano aberto! 📝 Salve com Ctrl+O e saia com Ctrl+X. Bem mais fácil que o Vim, né?"
-    },
-    {
-      id: "tree",
-      triggers: ["tree"],
-      title: "aluno@techmundo:~$ tree",
-      tone: "matrix",
-      lines: () => [
-        ".",
-        "├── projetos",
-        "│   ├── jogo-do-espaco",
-        "│   ├── portfolio",
-        "│   └── robo-que-desenha",
-        "├── anotacoes",
-        "│   └── ideias.txt",
-        "└── lyra.py",
-        "",
-        "4 diretórios, 2 arquivos"
-      ],
-      reply: () => "O `tree` desenhou a árvore de pastas! 🌳 Projetos, anotações e a lyra.py. Uma organização digna de programador."
-    },
-    {
-      id: "uptime",
-      triggers: ["uptime"],
-      title: "aluno@techmundo:~$ uptime",
-      tone: "matrix",
-      lines: () => [
-        " " + terminalClock() + " up 42 days, 7:12, 1 user, load average: 0,42 0,24 0,12",
-        "",
-        "O avatar está acordado há 42 dias, movido a curiosidade."
-      ],
-      reply: () => "O `uptime` mostrou 42 dias acordado! ⏰ O avatar não dorme desde o primeiro “oi”. Curiosidade é um combustível e tanto."
-    },
-    {
-      id: "free",
-      triggers: ["free"],
-      title: "aluno@techmundo:~$ free -h",
-      tone: "matrix",
-      lines: () => [
-        "        total   usado   livre",
-        "Mem:    16Gi    5,2Gi   10,8Gi",
-        "Swap:   2Gi     0B      2Gi",
-        "",
-        "10,8 GB livres para novas ideias. 🧠"
-      ],
-      reply: () => "O `free` mostrou 10,8 GB livres na memória! 🧠 Espaço de sobra para guardar novas perguntas e projetos."
-    },
-    {
-      id: "df",
-      triggers: ["df"],
-      title: "aluno@techmundo:~$ df -h",
-      tone: "matrix",
-      lines: () => [
-        "Sistema de arquivos      Tamanho  Usado  Livre  Uso%",
-        "/dev/imaginacao           512G    128G   384G    25%",
-        "/dev/curiosidade          1,0T    999G   1,0G    99%",
-        "tmpfs                      64M      1M    63M     1%"
-      ],
-      reply: () => "O `df` mostrou os discos: 384 GB livres na imaginação e 99% da curiosidade ocupada. 😄 Esse disco vive cheio!"
-    },
-    {
-      id: "du",
-      triggers: ["du"],
-      title: "aluno@techmundo:~$ du -h",
-      tone: "matrix",
-      lines: () => [
-        "128M    ./projetos/primeiro-jogo",
-        "64M     ./projetos/portfolio",
-        "256M    ./assets",
-        "448M    .",
-        "",
-        "Tudo ocupado por projetos e boas ideias."
-      ],
-      reply: () => "O `du` mediu as pastas: 448 MB de projetos e boas ideias. 📦 Nada de arquivos inúteis por aqui!"
-    },
-    {
-      id: "clear",
-      triggers: ["clear"],
-      title: "aluno@techmundo:~$ clear",
-      tone: "matrix",
-      lines: () => [
-        "$ clear",
-        "[tela limpa]",
-        "",
-        "Mas o avatar continua aqui. 👀"
-      ],
-      reply: () => "Tela limpa! 🧹 O comando `clear` apagou o terminal, mas não apagou a curiosidade. O avatar continua aqui."
-    },
-    {
-      id: "cls",
-      triggers: ["cls"],
-      title: "C:\\> cls",
-      tone: "blue",
-      lines: () => [
-        "C:\\> cls",
-        "",
-        "Tela limpa! Mas o avatar continua te olhando. 👀"
-      ],
-      reply: () => "`cls` executado! 🧹 Tela limpa no estilo Windows, mas o avatar continua aqui esperando a próxima pergunta."
-    },
-    {
-      id: "history",
-      triggers: ["history"],
-      title: "aluno@techmundo:~$ history",
-      tone: "matrix",
-      lines: () => [
-        "  1  cmatrix",
-        "  2  neofetch",
-        "  3  htop",
-        "  4  sl",
-        "  5  cowsay",
-        "  6  sudo",
-        "  7  help"
-      ],
-      reply: () => "O `history` mostrou os comandos favoritos do avatar. 📜 Matrix, neofetch, htop, sl... e um `sudo` que nunca funciona. 😄"
-    },
-    {
-      id: "python",
-      triggers: ["python", "python3"],
-      title: "aluno@techmundo:~$ python",
-      tone: "matrix",
-      lines: () => [
-        "Python 3.12.0 (TechMundo Edition)",
-        ">>> print(\"Oi, \" + \"mundo!\")",
-        "Oi, mundo!",
-        ">>> import this",
-        "Bonito é melhor que feio. Explícito é melhor que implícito.",
-        "Simples é melhor que complexo."
-      ],
-      reply: () => "O Python abriu no terminal! 🐍 Rodou `print(\"Oi, mundo!\")` e ainda importou o Zen do Python. Quer aprender a programar de verdade? A trilha Teen Dev é um bom começo."
-    },
-    {
-      id: "git",
-      triggers: ["git"],
-      title: "aluno@techmundo:~$ git status",
-      tone: "amber",
-      lines: () => [
-        "$ git status",
-        "fatal: not a git repository (or any of the parent directories): .git",
-        "",
-        "Dica: até o Git precisa de um git init para começar. 😄"
-      ],
-      reply: () => "O Git respondeu: “not a git repository”. 😅 Até ele precisa de um `git init` para começar. Todo projeto começa com o primeiro commit!"
-    },
-    {
-      id: "ssh",
-      triggers: ["ssh"],
-      title: "aluno@techmundo:~$ ssh",
-      tone: "matrix",
-      lines: () => [
-        "$ ssh aluno@techmundo.com.br",
-        "The authenticity of host 'techmundo.com.br' can't be established.",
-        "Conectando ao servidor da curiosidade... [OK]",
-        "",
-        "Bem-vindo(a), aluno! Último login: agora mesmo."
-      ],
-      reply: () => "Conexão SSH estabelecida! 🔐 O avatar entrou no servidor da curiosidade. Último login: agora mesmo."
-    },
-    {
-      id: "curl",
-      triggers: ["curl"],
-      title: "aluno@techmundo:~$ curl",
-      tone: "matrix",
-      lines: () => [
-        "$ curl -s https://techmundo.com.br",
-        "<!DOCTYPE html>",
-        "<html lang=\"pt-BR\">",
-        "  <title>TechMundo — informática & kids tech</title>",
-        "  ...",
-        "Baixando: [###############] 100%"
-      ],
-      reply: () => "O `curl` baixou o site da TechMundo em texto puro! 🌐 HTML, CSS, curiosidade e um pouco de pixel art. Download concluído."
-    },
-    {
-      id: "wget",
-      triggers: ["wget"],
-      title: "aluno@techmundo:~$ wget",
-      tone: "matrix",
-      lines: () => [
-        "$ wget https://techmundo.com.br/lyra.png",
-        "Resolvendo techmundo.com.br... 192.0.2.42",
-        "Conectando... conectado.",
-        "HTTP request enviado, aguardando resposta... 200 OK",
-        "lyra.png   100%[==================>]  42,0K  --.-KB/s",
-        "",
-        "'lyra.png' salvo [42,0K]"
-      ],
-      reply: () => "O `wget` baixou a lyra.png! 🖼️ 42 KB de pura pixel art. Arquivo salvo com sucesso."
-    },
-    {
-      id: "chmod",
-      triggers: ["chmod"],
-      title: "aluno@techmundo:~$ chmod",
-      tone: "matrix",
-      lines: () => [
-        "$ chmod +x curiosidade.sh",
-        "$ ls -l curiosidade.sh",
-        "-rwxr-xr-x 1 aluno aluno 42 dez 10 14:32 curiosidade.sh",
-        "",
-        "Permissão de execução concedida!"
-      ],
-      reply: () => "O `chmod +x` deu permissão de execução ao curiosidade.sh! 🔓 Agora ele pode rodar e espalhar aprendizado."
-    },
-    {
-      id: "passwd",
-      triggers: ["passwd"],
-      title: "aluno@techmundo:~$ passwd",
-      tone: "matrix",
-      lines: () => [
-        "Changing password for aluno.",
-        "Current password: ********",
-        "New password: ********",
-        "Retype new password: ********",
-        "passwd: password updated successfully",
-        "",
-        "Dica: use uma senha forte e não compartilhe. 🔐"
-      ],
-      reply: () => "Senha atualizada com sucesso! 🔐 Mas ó: nunca compartilhe sua senha de verdade. Aqui no avatar é só demonstração."
-    },
-    {
-      id: "exit",
-      triggers: ["exit", "logout"],
-      title: "aluno@techmundo:~$ exit",
-      tone: "matrix",
-      lines: () => [
-        "$ exit",
-        "Encerrando sessão...",
-        "",
-        "Brincadeira! O terminal do avatar continua aqui. 👋"
-      ],
-      reply: () => "Quase encerrei a sessão! 👋 Brincadeira: o `exit` é só uma animação. O avatar continua aqui para conversar."
-    },
-    {
-      id: "taskkill",
-      triggers: ["taskkill"],
-      title: "C:\\> taskkill /PID 2048 /F",
-      tone: "blue",
-      lines: () => [
-        "C:\\> taskkill /PID 2048 /F",
-        "SUCESSO: o processo \"notepad.exe\" com PID 2048 foi encerrado.",
-        "",
-        "Mas o arquivo não salvo? Isso é história para outro terminal. 😅"
-      ],
-      reply: () => "`taskkill` executado! 💥 O notepad.exe foi encerrado. Mas cuidado: fechar sem salvar é uma história triste para outro terminal."
-    },
-    {
-      id: "taskmgr",
-      triggers: ["taskmgr"],
-      title: "C:\\> taskmgr",
-      tone: "blue",
-      lines: () => [
-        "Gerenciador de Tarefas",
-        "",
-        "Processos: 42   Uso de CPU: 62%   Memória: 5,2 GB",
-        "  Lyra (curiosa)          24%",
-        "  Chrome (32 abas)        31%",
-        "  cmatrix (rodando)        3%",
-        "",
-        "Finalizar tarefa? Só o tédio, por favor."
-      ],
-      reply: () => "Gerenciador de Tarefas aberto! 📊 42 processos e o Chrome com 32 abas, como todo bom estudante de tecnologia. 😄"
-    },
-    {
-      id: "regedit",
-      triggers: ["regedit"],
-      title: "C:\\> regedit",
-      tone: "amber",
-      lines: () => [
-        "Editor do Registro",
-        "",
-        "HKLM\\SOFTWARE\\TechMundo",
-        "  Curiosidade = 100%",
-        "  Criatividade = 100%",
-        "  MedoDePerguntar = 0",
-        "",
-        "Atenção: mexer no registro sem saber pode quebrar o Windows."
-      ],
-      reply: () => "O Editor do Registro abriu! ⚠️ Curiosidade e criatividade estão em 100%, e o medo de perguntar em 0. Mas cuidado: no Windows de verdade, mexer no registro é coisa séria."
-    },
-    {
-      id: "control",
-      triggers: ["control"],
-      title: "C:\\> control",
-      tone: "blue",
-      lines: () => [
-        "Painel de Controle",
-        "",
-        "Sistema e Segurança",
-        "Aparência e Personalização",
-        "Programas",
-        "Hardware e Som",
-        "",
-        "Qual desses você quer explorar?"
-      ],
-      reply: () => "Painel de Controle aberto! 🎛️ Tem sistema, aparência, programas e hardware. Qual você quer explorar primeiro?"
-    },
-    {
-      id: "winget",
-      triggers: ["winget"],
-      anywhere: true,
-      title: "C:\\> winget install Curiosidade",
-      tone: "blue",
-      mode: "progress",
-      lines: () => [
-        "winget install Curiosidade",
-        "Encontrando pacote...",
-        "Instalando Curiosidade 1.0...",
-        "",
-        "Sucesso! Curiosidade instalada para sempre. 🚀"
-      ],
-      reply: () => "O `winget` instalou o pacote Curiosidade 1.0! 🚀 Instalação concluída e sem reiniciar. Essa é a melhor atualização do sistema."
-    },
-    {
-      id: "powershell",
-      triggers: ["powershell", "pwsh"],
-      title: "PS C:\\Users\\aluno> Get-ComputerInfo",
-      tone: "blue",
-      lines: () => [
-        "Windows PowerShell",
-        "Copyright (C) TechMundo. Todos os direitos reservados.",
-        "",
-        "PS C:\\Users\\aluno> Get-ComputerInfo",
-        "",
-        "CsName        OsName",
-        "TechMundo-PC  Microsoft Windows 11 Education"
-      ],
-      reply: () => "PowerShell aberto! 🔵 `Get-ComputerInfo` mostrou o PC do avatar. Azul combina com tecnologia, né?"
-    },
-    {
-      id: "cmd",
-      triggers: ["cmd"],
-      title: "C:\\> cmd",
-      tone: "blue",
-      lines: () => [
-        "Microsoft Windows [versão 10.0.26100]",
-        "(c) TechMundo. Todos os direitos reservados.",
-        "",
-        "C:\\Users\\aluno>"
-      ],
-      reply: () => "O Prompt de Comando abriu! 🖥️ C:\\Users\\aluno> pronto para receber comandos. Digite `dir`, `ipconfig` ou `help`."
-    },
-    {
-      id: "grep",
-      triggers: ["grep"],
-      title: "aluno@techmundo:~$ grep",
-      tone: "matrix",
-      lines: () => [
-        "$ grep -r \"cafe\" anotacoes/",
-        "anotacoes/ideias.txt: café com o professor às 15h",
-        "anotacoes/projetos.txt: café + código = felicidade",
-        "",
-        "2 ocorrências encontradas. ☕"
-      ],
-      reply: () => "O `grep` encontrou 2 menções a café! ☕ Uma delas é “café + código = felicidade”. A matemática não mente."
-    },
-    {
-      id: "mkdir",
-      triggers: ["mkdir"],
-      title: "aluno@techmundo:~$ mkdir",
-      tone: "matrix",
-      lines: () => [
-        "$ mkdir projeto-secreto",
-        "Diretório criado com sucesso!",
-        "",
-        "Mas não conta para ninguém. 🤫"
-      ],
-      reply: () => "`mkdir projeto-secreto` executado! 📁 Uma pasta nova para um projeto novo. Agora só falta a ideia — e você já tem várias."
-    },
-    {
-      id: "touch",
-      triggers: ["touch"],
-      title: "aluno@techmundo:~$ touch",
-      tone: "matrix",
-      lines: () => [
-        "$ touch ideias.txt",
-        "Arquivo criado!",
-        "",
-        "Agora é só preencher com boas ideias."
-      ],
-      reply: () => "O `touch` criou o ideias.txt! 📄 Arquivo vazio, potencial infinito. Que ideia você colocaria na primeira linha?"
-    },
-    {
-      id: "cat",
-      triggers: ["cat"],
-      title: "aluno@techmundo:~$ cat",
-      tone: "matrix",
-      lines: () => [
-        "$ cat segredos.txt",
-        "1. Curiosidade é o melhor atalho.",
-        "2. Errar faz parte do aprendizado.",
-        "3. O café é do professor. ☕",
-        "4. Digite cmatrix para ver a mágica."
-      ],
-      reply: () => "O `cat` leu o segredos.txt! 📖 Curiosidade, erro, café e cmatrix. Quatro verdades que todo aluno de tecnologia precisa saber."
-    },
-    {
-      id: "cp",
-      triggers: ["cp"],
-      title: "aluno@techmundo:~$ cp",
-      tone: "matrix",
-      lines: () => [
-        "$ cp lyra.py lyra-backup.py",
-        "Arquivo copiado: lyra.py → lyra-backup.py",
-        "",
-        "Backup feito com sucesso!"
-      ],
-      reply: () => "O `cp` fez um backup da lyra.py! 💾 Nunca é demais ter uma cópia dos seus projetos. Backup é amor."
-    },
-    {
-      id: "mv",
-      triggers: ["mv"],
-      title: "aluno@techmundo:~$ mv",
-      tone: "matrix",
-      lines: () => [
-        "$ mv rascunho.txt projeto-final.txt",
-        "Arquivo movido e renomeado!"
-      ],
-      reply: () => "O `mv` renomeou rascunho.txt para projeto-final.txt! ✨ Todo rascunho merece virar projeto final."
-    },
-    {
-      id: "find",
-      triggers: ["find"],
-      title: "aluno@techmundo:~$ find",
-      tone: "matrix",
-      lines: () => [
-        "$ find . -name \"*.py\"",
-        "./lyra.py",
-        "./projetos/jogo-do-espaco/main.py",
-        "./projetos/robo-que-desenha/robo.py",
-        "",
-        "3 arquivos encontrados."
-      ],
-      reply: () => "O `find` encontrou 3 arquivos Python! 🔍 lyra.py, jogo-do-espaco/main.py e robo-que-desenha/robo.py. A pasta está cheia de projetos."
-    },
-    {
-      id: "which",
-      triggers: ["which"],
-      title: "aluno@techmundo:~$ which",
-      tone: "matrix",
-      lines: () => [
-        "$ which python",
-        "/usr/bin/python",
-        "$ which cafe",
-        "cafe não encontrado... mas o professor sabe onde fica. ☕"
-      ],
-      reply: () => "O `which` encontrou o Python em /usr/bin/python. 🐍 Já o café não foi encontrado — o professor deve ter escondido. ☕"
-    },
-    {
-      id: "env",
-      triggers: ["env"],
-      title: "aluno@techmundo:~$ env",
-      tone: "matrix",
-      lines: () => [
-        "USER=aluno",
-        "HOME=/home/aluno",
-        "SHELL=/bin/lyra-shell",
-        "MOOD=curioso",
-        "CAFE=do_professor"
-      ],
-      reply: () => "O `env` mostrou as variáveis do avatar: usuário aluno, humor curioso e café do professor. ☕ A configuração perfeita!"
-    },
-    {
-      id: "alias",
-      triggers: ["alias"],
-      title: "aluno@techmundo:~$ alias",
-      tone: "matrix",
-      lines: () => [
-        "$ alias",
-        "alias ll='ls -la'",
-        "alias cafe='echo \"☕ pausa merecida\"'",
-        "alias bug='echo \"não é bug, é feature\"'"
-      ],
-      reply: () => "O `alias` revelou atalhos secretos! 😄 Inclusive `bug='não é bug, é feature'`. Todo programador tem um alias assim."
-    },
-    {
-      id: "man",
-      triggers: ["man"],
-      title: "aluno@techmundo:~$ man curiosidade",
-      tone: "matrix",
-      lines: () => [
-        "CURIOSIDADE(1)",
-        "",
-        "NOME",
-        "  curiosidade - vontade de descobrir como as coisas funcionam",
-        "",
-        "DESCRIÇÃO",
-        "  Quanto mais você usa, mais aparece.",
-        "  Não tem limite de uso."
-      ],
-      reply: () => "O manual da curiosidade! 📖 “Quanto mais você usa, mais aparece. Não tem limite de uso.” Melhor documentação de todas."
-    },
-    {
-      id: "kill",
-      triggers: ["kill"],
-      title: "aluno@techmundo:~$ kill 404",
-      tone: "amber",
-      lines: () => [
-        "$ kill 404",
-        "kill: (404) - processo não encontrado",
-        "",
-        "O bug já tinha fugido. 🐛"
-      ],
-      reply: () => "O `kill 404` não encontrou o processo. 🐛 O bug fugiu antes! Pelo menos o 404 é honesto: não encontrado mesmo."
-    },
-    {
-      id: "reboot",
-      triggers: ["reboot"],
-      title: "aluno@techmundo:~$ reboot",
-      tone: "amber",
-      lines: () => [
-        "$ reboot",
-        "Reiniciando o avatar...",
-        "",
-        "Brincadeira! Sou feito de pixels, não de força. 😄"
-      ],
-      reply: () => "O `reboot` quase reiniciou o avatar! 🔄 Brincadeira: pixels não precisam de reinicialização. Eu só preciso de mais perguntas."
-    },
-    {
-      id: "who",
-      triggers: ["who"],
-      title: "aluno@techmundo:~$ who",
-      tone: "matrix",
-      lines: () => [
-        "aluno    pts/0        2026-12-10 14:32 (:0)",
-        "lyra     pts/1        2026-12-10 14:32 (techmundo)",
-        "fernando pts/2        2026-12-10 14:32 (unifecaf)"
-      ],
-      reply: () => "O `who` mostrou quem está online: aluno, Lyra e Fernando. 🧑‍🏫 A sala de aula virtual está completa!"
-    },
-    {
-      id: "w",
-      triggers: ["w"],
-      title: "aluno@techmundo:~$ w",
-      tone: "matrix",
-      lines: () => [
-        " 14:32:05 up 42 days, 7:12, 3 users, load average: 0,42",
-        "USER     TTY      FROM             LOGIN@   IDLE   WHAT",
-        "aluno    pts/0    :0               14:32    0:00   chat",
-        "lyra     pts/1    techmundo        14:32    0:00   curiosidade",
-        "fernando pts/2    unifecaf         14:32    0:00   aula"
-      ],
-      reply: () => "O `w` mostrou quem está conectado: aluno no chat, Lyra na curiosidade e Fernando na aula. 🎓 Todos ocupados aprendendo!"
-    },
-    {
-      id: "last",
-      triggers: ["last"],
-      title: "aluno@techmundo:~$ last",
-      tone: "matrix",
-      lines: () => [
-        "aluno    pts/0        192.168.0.42     still logged in",
-        "lyra     pts/1        techmundo        still logged in",
-        "fernando pts/2        unifecaf         still logged in",
-        "",
-        "wtmp begins hoje, 14:32:05"
-      ],
-      reply: () => "O `last` mostrou os últimos logins: aluno, Lyra e Fernando, todos online agora. 📜 Sessão da curiosidade em andamento!"
-    }
-  ];
-
-  const terminalFallbackReply = "Terminal do avatar aberto! 🖥️ Foi só um easter egg — o comando rodou em modo fictício e seguro.";
-
-  function detectTerminalCommand(rawText) {
-    const normalized = normalizeText(rawText)
-      .replace(/^\s*(?:\$|>|#)\s*/, "")
-      .replace(/^\s*(?:[a-z]:\\[^>]*>|ps [^>]*>)\s*/i, "")
-      .trim();
-
-    if (!normalized || normalized.length > 120) return null;
-
-    let best = null;
-    let bestLength = 0;
-
-    terminalCommands.forEach((command) => {
-      command.triggers.forEach((trigger) => {
-        const term = normalizeText(trigger).trim();
-        if (!term) return;
-
-        const startsWith = new RegExp("^" + escapeRegExp(term) + "(?=\\s|$|[:,-])").test(normalized);
-        const appears = command.anywhere
-          ? new RegExp("(^|[^a-z0-9])" + escapeRegExp(term) + "([^a-z0-9]|$)").test(normalized)
-          : false;
-
-        if ((startsWith || appears) && term.length > bestLength) {
-          best = command;
-          bestLength = term.length;
+  function renderQuizQuestion() {
+    if (!quizQuestion || !quizOptions) return;
+    const current = quizQuestions[quizIndex];
+    quizStepLabel.textContent = `Pergunta ${quizIndex + 1} de ${quizQuestions.length}`;
+    quizQuestion.textContent = current.question;
+    quizProgress.forEach((span, index) => span.classList.toggle("is-active", index <= quizIndex));
+    quizOptions.innerHTML = "";
+    current.options.forEach((option, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quiz-option";
+      button.innerHTML = `<span class="quiz-option-key" aria-hidden="true">${String.fromCharCode(65 + index)}</span><span>${option.label}</span>`;
+      button.addEventListener("click", () => {
+        quizAnswers.push(option.area);
+        if (quizIndex < quizQuestions.length - 1) {
+          quizIndex += 1;
+          renderQuizQuestion();
+          const nextOption = quizOptions.querySelector(".quiz-option");
+          if (nextOption) nextOption.focus();
+        } else {
+          showQuizResult();
         }
       });
+      quizOptions.appendChild(button);
     });
-
-    return best;
   }
 
-  function terminalCommandReply(command, isFernando) {
-    if (!command) return terminalFallbackReply;
-    return command.reply ? command.reply(isFernando) : terminalFallbackReply;
+  function showQuizResult() {
+    if (!quizResult || !quizView) return;
+    const scores = {};
+    quizAnswers.forEach((area) => { scores[area] = (scores[area] || 0) + 1; });
+    let winner = quizAnswers[0] || "tecnologia";
+    Object.keys(scores).forEach((area) => {
+      if (scores[area] > (scores[winner] || 0)) winner = area;
+    });
+    const result = quizAreas[winner] || quizAreas.tecnologia;
+    quizResultBadge.textContent = "Seu match";
+    quizResultTitle.textContent = result.title;
+    quizResultText.textContent = result.text;
+    quizResultCourses.innerHTML = "";
+    result.courses.forEach((course) => {
+      const card = document.createElement("div");
+      card.className = "quiz-result-course";
+      const name = document.createElement("strong");
+      name.textContent = course.name;
+      const note = document.createElement("span");
+      note.textContent = course.note;
+      card.append(name, note);
+      quizResultCourses.appendChild(card);
+    });
+    const message = `Olá! Fiz o teste vocacional do site da UniFECAF Sorriso e meu resultado foi ${result.title}. ${result.cta}.`;
+    if (quizResultCta) quizResultCta.href = `https://wa.me/5566996600355?text=${encodeURIComponent(message)}`;
+    quizView.hidden = true;
+    quizResult.hidden = false;
+    if (quizDialog) quizDialog.setAttribute("aria-labelledby", "quiz-result-title");
+    window.setTimeout(() => {
+      const focusTarget = quizResultCta || quizResultTitle;
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }, 40);
   }
 
-  function fillLaptopRain(container) {
-    if (!container) return;
-    const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF";
-    const columns = 11;
-    const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < columns; i += 1) {
-      const column = document.createElement("span");
-      const length = 8 + Math.floor(Math.random() * 8);
-      let text = "";
-
-      for (let row = 0; row < length; row += 1) {
-        text += chars[Math.floor(Math.random() * chars.length)];
-        if (row < length - 1) text += "\n";
-      }
-
-      column.setAttribute("aria-hidden", "true");
-      column.style.left = (i / columns) * 100 + Math.random() * 2 + "%";
-      column.style.animationDuration = (2.2 + Math.random() * 1.9).toFixed(2) + "s";
-      column.style.animationDelay = "-" + (Math.random() * 4.2).toFixed(2) + "s";
-      column.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
-      column.textContent = text;
-      fragment.append(column);
-    }
-
-    container.replaceChildren(fragment);
+  function resetQuiz() {
+    quizIndex = 0;
+    quizAnswers = [];
+    if (quizView) quizView.hidden = false;
+    if (quizResult) quizResult.hidden = true;
+    if (quizDialog) quizDialog.setAttribute("aria-labelledby", "quiz-title");
+    renderQuizQuestion();
   }
 
-  function truncateTerminalLine(line, maxLength) {
-    const clean = String(line).replace(/\s+$/, "");
-    // As linhas longas do terminal costumam ter arte à esquerda e a
-    // informação útil à direita (IP, usuário, versão). No laptop, que é
-    // pequeno, mantemos o final da linha em vez de cortar o dado principal.
-    return clean.length > maxLength ? "…" + clean.slice(-(maxLength - 1)) : clean;
+  if (quizOpen) {
+    quizOpen.addEventListener("click", () => {
+      resetQuiz();
+      openDialog(quizDialog);
+      window.setTimeout(() => {
+        const firstOption = quizOptions ? quizOptions.querySelector(".quiz-option") : null;
+        if (firstOption) firstOption.focus({ preventScroll: true });
+      }, 80);
+    });
   }
 
-  function buildLaptopPreview(command, lines) {
-    if (command.mode === "train") {
-      return ["     ==== sl ====", "  ___|___|___|___", "   (O)      (O)"].join("\n");
-    }
-
-    const header = "$ " + (command.triggers?.[0] || "comando");
-    const body = (lines || [])
-      .filter((line) => String(line).trim())
-      .slice(0, 5)
-      .map((line) => truncateTerminalLine(line, 32));
-
-    if (!body.length) body.push(truncateTerminalLine(command.title || "comando executado", 32));
-
-    return [header, ...body].join("\n");
+  if (quizClose) quizClose.addEventListener("click", () => closeDialog(quizDialog));
+  if (quizRestart) {
+    quizRestart.addEventListener("click", () => {
+      resetQuiz();
+      window.setTimeout(() => {
+        const firstOption = quizOptions ? quizOptions.querySelector(".quiz-option") : null;
+        if (firstOption) firstOption.focus({ preventScroll: true });
+      }, 30);
+    });
+  }
+  if (quizDialog) {
+    quizDialog.addEventListener("click", (event) => {
+      if (event.target === quizDialog) closeDialog(quizDialog);
+    });
   }
 
-  function showChatLaptop(command, lines) {
-    if (!chatLaptop) return;
+  /* ---------- mentores digitais ---------- */
+  const chatLog = $("#chat-log");
+  const chatForm = $("#chat-form");
+  const chatInput = $("#chat-input");
+  const chatSuggestions = $("#chat-suggestions");
+  const chatTyping = $("#chat-typing");
+  const chatTypingLabel = $("#chat-typing-label");
+  const chatStage = $("#chat-stage");
+  const chatStageAvatar = $("#chat-stage-avatar");
+  const chatStageName = $("#chat-stage-name");
+  const chatStageStatus = $("#chat-stage-status");
+  const chatPersonaAvatar = $("#chat-persona-avatar");
+  const chatPersonaName = $("#chat-persona-name");
+  const chatPersonaRole = $("#chat-persona-role");
+  const chatPersonaStatus = $("#chat-persona-status");
+  const personaButtons = $$(".persona-btn");
 
-    chatLaptop.hidden = false;
+  const terminal = $("#avatar-terminal");
+  const terminalOutput = $("#terminal-output");
+  const terminalCanvas = $("#terminal-canvas");
+  const terminalProgress = $("#terminal-progress");
+  const terminalClose = $("#terminal-close");
+  const terminalTitle = $("#terminal-title");
+  const chatLaptop = $("#chat-laptop");
+  const chatLaptopRain = $("#chat-laptop-rain");
+  const chatLaptopOutput = $("#chat-laptop-output");
+  const chatLaptopLabel = $("#chat-laptop-label");
 
-    if (chatStage) {
-      chatStage.classList.add("is-terminal-open");
-      chatStage.dataset.tone = command.tone || "matrix";
+  const waLink = (message) => `https://wa.me/5566996600355?text=${encodeURIComponent(message)}`;
+
+  const chatPersonas = {
+    lyra: {
+      name: "Lyra",
+      role: "Mentora digital · cursos e matrícula",
+      avatar: "assets/mentor-lyra.svg",
+      greeting: "Oi! Eu sou a <strong>Lyra</strong>, mentora digital da UniFECAF Sorriso. 💚<br>Posso ajudar você a encontrar um curso, entender as modalidades ou dar o próximo passo. O que você quer descobrir?",
+      suggestions: ["Quais cursos vocês têm?", "Como funciona o EAD?", "Onde fica o polo?", "Quero falar com o polo"]
+    },
+    fernando: {
+      name: "Prof. Fernando",
+      role: "Mentor digital · carreira e tecnologia",
+      avatar: "assets/mentor-fernando.svg",
+      greeting: "Olá! Sou o <strong>Prof. Fernando</strong>, mentor digital deste site. Falo de carreira, tecnologia e do que o mercado espera de quem está começando.<br>Pode perguntar sem medo. 😉",
+      suggestions: ["Como começo em tecnologia?", "O curso tem prática?", "Como montar um portfólio?", "Qual curso combina comigo?"]
+    }
+  };
+
+  const chatState = {
+    current: "lyra",
+    history: { lyra: [], fernando: [] },
+    pending: { lyra: 0, fernando: 0 }
+  };
+
+  const hasAny = (text, terms) => terms.some((term) => text.includes(term));
+
+  function buildLyraReply(raw) {
+    const message = normalize(raw);
+    const poloLink = `<a href="${waLink("Olá! Vim pelo site da UniFECAF Sorriso e quero falar com o polo.")}" target="_blank" rel="noopener">WhatsApp do polo</a>`;
+
+    if (hasAny(message, ["endereco", "onde fica", "onde e o polo", "localizacao", "rua mato grosso", "como chegar", "polo de sorriso"])) {
+      return `O polo fica na <strong>Rua Mato Grosso, 2253 — Centro, Sorriso/MT</strong>, CEP 78896-013.<br>É pertinho do centro e o atendimento acontece com hora marcada pela equipe. <a href="https://www.google.com/maps/search/?api=1&amp;query=UniFECAF+Sorriso+Rua+Mato+Grosso+2253" target="_blank" rel="noopener">Ver no mapa</a>.`;
     }
 
-    if (chatLaptopLabel) {
-      chatLaptopLabel.textContent = "$ " + (command.triggers?.[0] || "cmd");
+    if (hasAny(message, ["whatsapp", "telefone", "numero", "contato", "falar com alguem", "atendimento", "falar com o polo", "pessoa"])) {
+      return `O canal mais rápido é o WhatsApp <strong>(66) 99660-0355</strong>.<br><a href="${waLink("Olá! Vim pelo site da UniFECAF Sorriso e quero falar com o polo.")}" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a><br>Se preferir, o e-mail é unifecaf.sorriso@msdeducacao.com.br.`;
     }
 
-    const isMatrix = command.mode === "matrix";
-
-    if (chatLaptopRain) {
-      chatLaptopRain.hidden = !isMatrix;
-      if (isMatrix) fillLaptopRain(chatLaptopRain);
+    if (hasAny(message, ["valor", "preco", "mensalidade", "quanto custa", "bolsa", "desconto", "financiamento", "fies", "prouni", "gratuito"])) {
+      return `Os valores, bolsas e formas de pagamento mudam conforme o curso e o período. Para não te passar uma informação desatualizada, o ideal é falar direto com o polo: ${poloLink}.<br>A equipe também explica campanhas e descontos vigentes.`;
     }
 
-    if (chatLaptopOutput) {
-      chatLaptopOutput.hidden = isMatrix;
-      chatLaptopOutput.textContent = isMatrix ? "" : buildLaptopPreview(command, lines);
+    if (hasAny(message, ["matricula", "matricular", "inscricao", "documentos", "vestibular", "enem", "transferencia", "reingresso", "como entro", "forma de ingresso"])) {
+      return `O caminho é simples: escolha o curso, fale com o polo e receba a lista de documentos. A equipe acompanha prazos, condições e o início das aulas.<br>Você também pode preencher o <a href="#matricula">formulário de interesse</a> e continuar no WhatsApp. Para regras de ENEM, transferência ou reingresso, confirme com o polo — ${poloLink}.`;
     }
 
-    if (chatStageStatusText) chatStageStatusText.textContent = "terminal ativo";
+    if (hasAny(message, ["ead", "semipresencial", "presencial", "aula", "plataforma", "online", "flexibilidade", "como funciona", "estudar"])) {
+      return `A UniFECAF trabalha com <strong>EAD</strong> e <strong>semipresencial</strong>.<br>No EAD, você estuda pela plataforma online, com videoaulas, materiais e atividades. No semipresencial, além da plataforma, existem encontros e práticas no polo.<br>A modalidade varia conforme o curso — confirme a oferta com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["mec", "reconhecid", "autoriz", "nota", "diploma", "certificado"])) {
+      return `A UniFECAF aparece com <strong>nota 4 no MEC</strong> em indicadores públicos. Para o seu curso, vale confirmar a autorização e os indicadores atualizados nos canais oficiais e com o polo.<br>O diploma de um curso reconhecido tem validade nacional. ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["duracao", "quanto tempo", "quantos anos", "semestres", "termina"])) {
+      return `A duração depende do curso e da modalidade — tecnólogos costumam ser mais curtos, enquanto bacharelados e licenciaturas levam mais tempo.<br>Como a oferta pode mudar, confirme a grade e o tempo de conclusão com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["tecnologia", "programacao", "desenvolvimento", "software", "dados", "computacao", "engenharia", "ads", " ti "])) {
+      return `Na área de tecnologia, o polo trabalha com <strong>Análise e Desenvolvimento de Sistemas</strong>, <strong>Ciência de Dados</strong> e <strong>Engenharia da Computação</strong>.<br>ADS e Ciência de Dados são tecnólogos com foco em mercado; Engenharia é bacharelado e aprofunda hardware e software.<br>Veja os detalhes em <a href="#cursos">Cursos</a> ou fale com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["saude", "biomedicina", "farmacia", "nutricao", "clinica", "doenca"])) {
+      return `Na área de saúde, temos <strong>Biomedicina</strong>, <strong>Farmácia</strong> e <strong>Nutrição</strong>, com formação voltada para cuidado, ciência e prática.<br>As modalidades e os laboratórios disponíveis devem ser confirmados com o polo. Veja mais em <a href="#cursos">Cursos</a> ou chame a equipe: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["educacao", "pedagogia", "professor", "ensinar", "escola", "educacao fisica", "licenciatura"])) {
+      return `Na educação, o polo oferece <strong>Pedagogia</strong> e <strong>Educação Física</strong> (licenciatura e bacharelado).<br>São cursos para quem quer trabalhar com pessoas, ensino, esporte e transformação social. Veja os detalhes em <a href="#cursos">Cursos</a> ou converse com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["gestao", "contabeis", "contabilidade", "marketing", "administracao", "negocios", "empresa"])) {
+      return `Na área de gestão, temos <strong>Ciências Contábeis</strong> e <strong>Marketing</strong>.<br>É um caminho para quem gosta de estratégia, números, marcas e decisões. Veja os detalhes em <a href="#cursos">Cursos</a> ou fale com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["design", "grafico", "interiores", "criatividade", "criativo", "arte"])) {
+      return `Na área criativa, o polo oferece <strong>Design Gráfico</strong> e <strong>Design de Interiores</strong>.<br>São cursos para transformar ideias em marcas, peças, ambientes e experiências. Veja mais em <a href="#cursos">Cursos</a> ou chame o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["qual curso", "nao sei", "indeciso", "vocacao", "teste", "combina comigo", "me ajuda a escolher"])) {
+      return `Sem problema! Se ainda estiver em dúvida, o <a href="#cursos">teste vocacional</a> tem 3 perguntas rápidas e sugere uma área.<br>Se preferir, me conte o que você gosta de fazer: tecnologia, cuidar de pessoas, ensinar, organizar números ou criar ideias?`;
+    }
+
+    if (hasAny(message, ["cursos", "curso", "graduacao", "faculdade", "areas", "opcoes", "catalogo"])) {
+      return `O polo cobre cinco grandes áreas:<br><strong>Tecnologia</strong> · ADS, Ciência de Dados e Engenharia da Computação<br><strong>Saúde</strong> · Biomedicina, Farmácia e Nutrição<br><strong>Educação</strong> · Pedagogia e Educação Física<br><strong>Gestão</strong> · Ciências Contábeis e Marketing<br><strong>Criatividade</strong> · Design Gráfico e Design de Interiores<br>Veja a lista completa em <a href="#cursos">Cursos</a>. A oferta pode variar — confirme com o polo.`;
+    }
+
+    if (hasAny(message, ["quem e voce", "seu nome", "voce e um robo", "robo", "voce e uma ia"])) {
+      return `Sou a <strong>Lyra</strong>, uma mentora digital demonstrativa deste site. Ajudo a explorar cursos, modalidades e o processo de matrícula.<br>Não substituo o atendimento oficial: para valores, regras acadêmicas e matrícula, fale com o polo. ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["obrigad", "valeu", "brigad", "agradeco"])) {
+      return `Por nada! 💚 Se precisar de mais alguma coisa, estou por aqui. E quando quiser falar com uma pessoa de verdade, o polo está a um WhatsApp de distância: ${poloLink}.`;
+    }
+
+    if (/^(oi|ola|opa|eai|e ai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)\b/.test(message) && message.length < 30) {
+      return `Oi! Que bom te ver por aqui. 💚<br>Quer explorar os cursos, entender como funciona o EAD ou falar com o polo de Sorriso?`;
+    }
+
+    return `Boa pergunta! Eu consigo ajudar com <strong>cursos, modalidades, matrícula, endereço e contato</strong>.<br>Para valores, regras acadêmicas ou uma resposta oficial, o polo é o melhor caminho: ${poloLink}. Você também pode ver os cursos em <a href="#cursos">Cursos</a>.`;
   }
 
-  function hideChatLaptop() {
-    if (chatLaptop) chatLaptop.hidden = true;
+  function buildFernandoReply(raw) {
+    const message = normalize(raw);
+    const poloLink = `<a href="${waLink("Olá! Vim pelo site da UniFECAF Sorriso e quero conversar sobre carreira e tecnologia.")}" target="_blank" rel="noopener">WhatsApp do polo</a>`;
 
-    if (chatStage) {
-      chatStage.classList.remove("is-terminal-open");
-      chatStage.removeAttribute("data-tone");
+    if (hasAny(message, ["comecar", "comeco", "iniciar", "primeiro passo", "por onde", "programacao", "programar", "dev", "desenvolvedor", "tecnologia", " ti "])) {
+      return `Meu conselho: comece pela <strong>base</strong>, não pela ferramenta da moda.<br>1. Lógica e lógica de programação.<br>2. Uma linguagem (Python ou JavaScript).<br>3. Projetos pequenos, um por vez.<br>ADS é um caminho mais direto para o mercado; Engenharia da Computação aprofunda hardware e software; Ciência de Dados foca em análise e modelos.<br>Se quiser, o polo te ajuda a comparar os cursos: ${poloLink}.`;
     }
 
-    if (chatLaptopRain) {
-      chatLaptopRain.hidden = true;
-      chatLaptopRain.replaceChildren();
+    if (hasAny(message, ["dados", "ia", "inteligencia artificial", "machine learning", "python", "analise de dados"])) {
+      return `Dados e IA são excelentes apostas — mas exigem constância.<br>Comece por <strong>Python, estatística e SQL</strong>, depois avance para visualização e modelos. Um projeto real vale mais do que dez certificados soltos.<br>O curso de <strong>Ciência de Dados</strong> pode ser um bom caminho. Detalhes em <a href="#cursos">Cursos</a> ou com o polo: ${poloLink}.`;
     }
 
-    if (chatLaptopOutput) {
-      chatLaptopOutput.hidden = true;
-      chatLaptopOutput.textContent = "";
+    if (hasAny(message, ["portfolio", "pratica", "projeto", "experiencia", "estagio", "curriculo", "github"])) {
+      return `Portfólio vence currículo genérico.<br>Escolha <strong>dois ou três projetos</strong> que resolvam problemas reais, publique no GitHub e escreva um README explicando o contexto, as decisões e o que você aprendeu.<br>Se o curso tiver práticas e projetos, aproveite para transformar cada entrega em peça de portfólio. O polo pode explicar como funciona a prática de cada curso: ${poloLink}.`;
     }
 
-    if (chatLaptopLabel) chatLaptopLabel.textContent = "$ cmatrix";
-    if (chatStageStatusText) chatStageStatusText.textContent = "online";
+    if (hasAny(message, ["mercado", "emprego", "carreira", "futuro", "salario", "vaga", "trabalho"])) {
+      return `Tecnologia continua contratando, mas o filtro ficou mais alto.<br>O que diferencia: <strong>fundamentos sólidos + prática + comunicação</strong>. Não adianta só colecionar cursos; precisa mostrar o que sabe fazer.<br>Escolha uma direção (desenvolvimento, dados ou infraestrutura), construa projetos e converse com pessoas da área. O polo pode te orientar sobre os cursos e a rotina: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["qual curso", "curso", "faculdade", "graduacao", "engenharia", "ads", "ciencia da computacao"])) {
+      return `Na tecnologia, o polo tem três caminhos:<br><strong>ADS</strong> · mais direto, foco em desenvolvimento.<br><strong>Ciência de Dados</strong> · dados, estatística e modelos.<br><strong>Engenharia da Computação</strong> · hardware, software e sistemas.<br>A escolha depende do seu objetivo e do tempo disponível. Veja em <a href="#cursos">Cursos</a> e confirme a oferta com o polo: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["rotina", "conciliar", "tempo", "organizar", "estudar"])) {
+      return `Constância vence intensidade.<br>Reserve blocos curtos e previsíveis na semana, estude com o material da disciplina e faça pausas. Se a rotina apertar, priorize o essencial e converse com o polo — a equipe conhece os caminhos.<br>Mais importante: escolha um curso que você aguente estudar por anos, não só pelo salário. ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["quem e voce", "seu nome", "robo", "voce e uma ia", "professor"])) {
+      return `Sou o <strong>Prof. Fernando</strong>, mentor digital demonstrativo deste site.<br>Ajudo a pensar em carreira, tecnologia, portfólio e escolha de curso. Não substituo professores nem o atendimento oficial do polo — para informações acadêmicas, fale com a equipe: ${poloLink}.`;
+    }
+
+    if (hasAny(message, ["obrigad", "valeu", "brigad", "agradeco"])) {
+      return `Por nada! Continue curioso — é assim que se aprende de verdade.<br>Quando quiser falar com uma pessoa do polo, é só chamar: ${poloLink}.`;
+    }
+
+    if (/^(oi|ola|opa|eai|e ai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)\b/.test(message) && message.length < 30) {
+      return `Olá! Sou o Prof. Fernando. 👋<br>Quer falar de carreira, tecnologia, portfólio ou de qual curso pode fazer sentido para você?`;
+    }
+
+    return `Posso conversar sobre <strong>carreira, tecnologia, portfólio e escolha de curso</strong>.<br>Me conte seu momento: você está começando agora, quer migrar de área ou já estuda e quer entrar no mercado? Se preferir uma resposta oficial, o polo está aqui: ${poloLink}.`;
   }
 
-  function startMatrixRain(canvas, { reduced = false } = {}) {
-    if (!canvas) return null;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+  function buildChatReply(persona, message) {
+    return persona === "fernando" ? buildFernandoReply(message) : buildLyraReply(message);
+  }
 
-    const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF";
-    const fontSize = 13;
-    const frameDelay = reduced ? 120 : 56;
+  function buildChatMessage(role, html, personaKey) {
+    const article = document.createElement("div");
+    article.className = `msg msg--${role}`;
+    const persona = chatPersonas[personaKey] || chatPersonas.lyra;
+    if (role === "bot") {
+      const avatar = document.createElement("img");
+      avatar.className = "msg-avatar";
+      avatar.src = persona.avatar;
+      avatar.alt = "";
+      avatar.width = 48;
+      avatar.height = 48;
+      article.appendChild(avatar);
+    }
+    const body = document.createElement("div");
+    body.className = "msg-body";
+    const name = document.createElement("span");
+    name.className = "msg-name";
+    name.textContent = role === "user" ? "Você" : persona.name;
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    if (role === "user") bubble.textContent = html;
+    else bubble.innerHTML = html;
+    body.append(name, bubble);
+    article.appendChild(body);
+    return article;
+  }
+
+  function scrollChat() {
+    if (!chatLog) return;
+    window.requestAnimationFrame(() => {
+      chatLog.scrollTop = chatLog.scrollHeight;
+    });
+  }
+
+  function appendChatEntry(role, html, personaKey = chatState.current) {
+    if (!chatState.history[personaKey]) return;
+    chatState.history[personaKey].push({ role, html });
+    if (personaKey === chatState.current && chatLog) {
+      chatLog.appendChild(buildChatMessage(role, html, personaKey));
+      scrollChat();
+    }
+  }
+
+  function renderChatHistory(personaKey) {
+    if (!chatLog) return;
+    chatLog.innerHTML = "";
+    chatState.history[personaKey].forEach((entry) => {
+      chatLog.appendChild(buildChatMessage(entry.role, entry.html, personaKey));
+    });
+    scrollChat();
+  }
+
+  function renderSuggestions(personaKey) {
+    if (!chatSuggestions) return;
+    const persona = chatPersonas[personaKey];
+    chatSuggestions.innerHTML = "";
+    persona.suggestions.forEach((text) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "suggestion-chip";
+      button.textContent = text;
+      button.addEventListener("click", () => sendChatMessage(text, personaKey));
+      chatSuggestions.appendChild(button);
+    });
+  }
+
+  function updateTyping() {
+    if (!chatTyping) return;
+    const count = chatState.pending[chatState.current] || 0;
+    chatTyping.hidden = count === 0;
+    if (count && chatTypingLabel) {
+      chatTypingLabel.textContent = `${chatPersonas[chatState.current].name} está digitando…`;
+      scrollChat();
+    }
+  }
+
+  function updatePersonaUI(personaKey) {
+    const persona = chatPersonas[personaKey];
+    if (chatPersonaAvatar) {
+      chatPersonaAvatar.src = persona.avatar;
+      chatPersonaAvatar.alt = persona.name;
+    }
+    if (chatStageAvatar) {
+      chatStageAvatar.src = persona.avatar;
+      chatStageAvatar.alt = `${persona.name}, mentor digital`;
+    }
+    if (chatPersonaName) chatPersonaName.textContent = persona.name;
+    if (chatPersonaRole) chatPersonaRole.textContent = persona.role;
+    if (chatPersonaStatus) chatPersonaStatus.textContent = "online agora";
+    if (chatStageName) chatStageName.textContent = persona.name;
+    if (chatStageStatus) chatStageStatus.textContent = "online agora";
+    if (chatLog) chatLog.setAttribute("aria-label", `Conversa com ${persona.name}`);
+    if (chatStage) chatStage.setAttribute("aria-label", `Avatar de ${persona.name}`);
+    if (chatInput) chatInput.placeholder = personaKey === "fernando" ? "Pergunte sobre carreira e tecnologia..." : "Escreva sua pergunta...";
+    personaButtons.forEach((button) => {
+      const active = button.dataset.persona === personaKey;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function switchPersona(personaKey, { focus = false, delay = 420 } = {}) {
+    const key = chatPersonas[personaKey] ? personaKey : "lyra";
+    chatState.current = key;
+    if (!chatState.history[key].length) {
+      chatState.history[key].push({ role: "bot", html: chatPersonas[key].greeting });
+    }
+    updatePersonaUI(key);
+    renderChatHistory(key);
+    renderSuggestions(key);
+    updateTyping();
+    if (focus && chatInput) {
+      window.setTimeout(() => chatInput.focus({ preventScroll: true }), isReduced() ? 60 : delay);
+    }
+  }
+
+  function sendChatMessage(raw, personaKey = chatState.current) {
+    const text = (raw || "").trim().slice(0, 240);
+    if (!text || !chatPersonas[personaKey]) return;
+    if (chatInput && personaKey === chatState.current) chatInput.value = "";
+    appendChatEntry("user", text, personaKey);
+    if (personaKey !== chatState.current) switchPersona(personaKey);
+
+    const command = normalize(text).replace(/\s+/g, " ");
+    if (/^(help|terminal|sudo|matrix|hack|abrir terminal|\/terminal)$/.test(command)) {
+      appendChatEntry("bot", "Iniciando o <strong>terminal secreto</strong> dos mentores... 🖥️", personaKey);
+      window.setTimeout(runSecretBoot, 260);
+      return;
+    }
+
+    const reply = buildChatReply(personaKey, text);
+    chatState.pending[personaKey] += 1;
+    updateTyping();
+    const delay = 620 + Math.min(900, reply.length * 2);
+    window.setTimeout(() => {
+      chatState.pending[personaKey] = Math.max(0, chatState.pending[personaKey] - 1);
+      updateTyping();
+      appendChatEntry("bot", reply, personaKey);
+    }, delay);
+  }
+
+  personaButtons.forEach((button) => {
+    button.addEventListener("click", () => switchPersona(button.dataset.persona || "lyra"));
+  });
+
+  if (chatForm) {
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendChatMessage(chatInput ? chatInput.value : "");
+    });
+  }
+
+  $$("[data-open-chat]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.openChat === "fernando" ? "fernando" : "lyra";
+      switchPersona(key, { focus: true, delay: 620 });
+      const section = $("#mentores");
+      if (section) section.scrollIntoView({ behavior: isReduced() ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  switchPersona("lyra");
+
+  /* ---------- matrix rain ---------- */
+  function startMatrix(canvas, options = {}) {
+    const context = canvas.getContext("2d");
+    if (!context) return () => {};
+    const config = {
+      fontSize: 11,
+      speed: 52,
+      color: "#8ef7a7",
+      fade: "rgba(2, 9, 6, 0.16)",
+      highlight: "#d8ffdf",
+      ...options
+    };
+    const alphabet = "01アイウエオカキクケコサシスセソタチツテトナニヌネノABCDEF#$%&";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = 0;
     let height = 0;
     let columns = 0;
     let drops = [];
     let raf = 0;
-    let stopped = false;
-    let lastFrame = 0;
-    let resizeTimer = 0;
+    let last = 0;
+    let running = true;
     let observer = null;
 
-    function draw() {
-      if (stopped || !width || !height) return;
-      ctx.fillStyle = reduced ? "rgba(4, 18, 11, 0.3)" : "rgba(4, 18, 11, 0.18)";
-      ctx.fillRect(0, 0, width, height);
-      ctx.font = fontSize + "px monospace";
-
-      for (let i = 0; i < columns; i += 1) {
-        const char = chars[Math.floor(Math.random() * chars.length)];
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
-
-        if (y > -fontSize) {
-          ctx.fillStyle = !reduced && Math.random() > 0.975 ? "#d8ffe9" : "#39f28f";
-          ctx.fillText(char, x, y);
-        }
-
-        if (y > height && Math.random() > 0.96) drops[i] = 0;
-        drops[i] += reduced ? 0.6 : 1;
-      }
-    }
-
-    function resize() {
-      // clientWidth/clientHeight ignoram a animação 3D de abertura, então
-      // o canvas nasce com a resolução certa e não fica esticado/desfocado.
-      const nextWidth = Math.max(1, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 1));
-      const nextHeight = Math.max(1, Math.round(canvas.clientHeight || canvas.parentElement?.clientHeight || 1));
-
-      if (nextWidth === width && nextHeight === height && canvas.width > 1) {
-        return;
-      }
-
-      width = nextWidth;
-      height = nextHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      width = rect.width;
+      height = rect.height;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      columns = Math.max(1, Math.ceil(width / fontSize));
-      drops = Array.from({ length: columns }, () => Math.random() * (height / fontSize));
-      ctx.fillStyle = "#04120b";
-      ctx.fillRect(0, 0, width, height);
-      draw();
-    }
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nextColumns = Math.max(1, Math.ceil(width / config.fontSize));
+      if (nextColumns !== columns) {
+        columns = nextColumns;
+        drops = Array.from({ length: columns }, () => Math.random() * -30);
+      }
+      context.fillStyle = "rgba(2, 9, 6, 0.92)";
+      context.fillRect(0, 0, width, height);
+    };
 
     resize();
-
-    if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver(() => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(resize, 40);
-      });
+    if ("ResizeObserver" in window) {
+      observer = new ResizeObserver(resize);
       observer.observe(canvas);
     }
-    window.addEventListener("resize", resize);
 
-    const loop = (time) => {
-      if (stopped) return;
-      if (!lastFrame || time - lastFrame >= frameDelay) {
-        lastFrame = time;
-        draw();
+    const draw = (now) => {
+      if (!running) return;
+      if (now - last >= config.speed) {
+        last = now;
+        context.fillStyle = config.fade;
+        context.fillRect(0, 0, width, height);
+        context.font = `${config.fontSize}px monospace`;
+        for (let index = 0; index < columns; index += 1) {
+          const char = alphabet[Math.floor(Math.random() * alphabet.length)];
+          const x = index * config.fontSize;
+          const y = drops[index] * config.fontSize;
+          context.fillStyle = Math.random() > 0.94 ? config.highlight : config.color;
+          context.fillText(char, x, y);
+          if (y > height && Math.random() > 0.975) drops[index] = 0;
+          drops[index] += 1;
+        }
       }
-      raf = window.requestAnimationFrame(loop);
+      raf = window.requestAnimationFrame(draw);
     };
-    raf = window.requestAnimationFrame(loop);
+
+    raf = window.requestAnimationFrame(draw);
 
     return () => {
-      stopped = true;
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", resize);
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
       if (observer) observer.disconnect();
+      context.clearRect(0, 0, width, height);
     };
   }
 
-  function renderTerminalLines(lines, runId, reduced, hasProgress) {
+  /* ---------- terminal secreto ---------- */
+  const terminalLines = [
+    "$ unifecaf --secret",
+    "",
+    "  UniFECAF · Sorriso/MT",
+    "  seu_sonho == nossa_meta",
+    "",
+    "[ok] carregando mentores digitais...",
+    "[ok] cursos: tecnologia · saúde · educação · gestão · criatividade",
+    "[ok] modalidades: EAD e semipresencial",
+    "[ok] polo: Rua Mato Grosso, 2253 — Centro",
+    "[ok] whatsapp: (66) 99660-0355",
+    "",
+    "> sonho.detectado: true",
+    "> proximo_passo = \"falar com o polo\"",
+    "> canal_seguro: https://wa.me/5566996600355",
+    "",
+    "Obrigado por visitar. Seu sonho, nossa meta. 💚"
+  ];
+
+  let terminalToken = 0;
+  let terminalTimer = 0;
+  let stopTerminalMatrix = null;
+  let laptopTimerA = 0;
+  let laptopTimerB = 0;
+  let stopLaptopMatrix = null;
+
+  function typeTerminal(lines, token) {
     if (!terminalOutput) return;
     terminalOutput.textContent = "";
-    terminalOutput.scrollTop = 0;
+    let lineIndex = 0;
+    let charIndex = 0;
+    const total = lines.reduce((sum, line) => sum + line.length + 1, 0);
+    let typed = 0;
 
-    if (hasProgress && terminalProgress && terminalProgressBar) {
-      terminalProgress.hidden = false;
-      terminalProgressBar.style.width = "0%";
-      window.requestAnimationFrame(() => {
-        if (runId === terminalRun) terminalProgressBar.style.width = "100%";
-      });
-    }
-
-    if (!lines.length) return;
-
-    if (reduced) {
-      terminalOutput.textContent = lines.join("\n");
-      if (terminalProgressBar) terminalProgressBar.style.width = "100%";
-      return;
-    }
-
-    let index = 0;
-    let timer = 0;
-    terminalCleanup = () => window.clearTimeout(timer);
-
-    const reveal = () => {
-      if (runId !== terminalRun) return;
-      terminalOutput.textContent += (index > 0 ? "\n" : "") + lines[index];
+    const step = () => {
+      if (token !== terminalToken) return;
+      if (lineIndex >= lines.length) {
+        if (terminalProgress) {
+          const bar = terminalProgress.querySelector("span");
+          if (bar) bar.style.width = "100%";
+          window.setTimeout(() => {
+            if (token === terminalToken && terminalProgress) terminalProgress.hidden = true;
+          }, 600);
+        }
+        return;
+      }
+      let added = 0;
+      while (added < 3 && lineIndex < lines.length) {
+        const line = lines[lineIndex];
+        if (charIndex < line.length) {
+          terminalOutput.textContent += line[charIndex];
+          charIndex += 1;
+          typed += 1;
+          added += 1;
+        } else {
+          terminalOutput.textContent += "\n";
+          lineIndex += 1;
+          charIndex = 0;
+          typed += 1;
+          added += 1;
+          break;
+        }
+      }
       terminalOutput.scrollTop = terminalOutput.scrollHeight;
-      index += 1;
-
-      if (index < lines.length) {
-        timer = window.setTimeout(reveal, 100 + Math.random() * 90);
+      if (terminalProgress) {
+        const bar = terminalProgress.querySelector("span");
+        if (bar) bar.style.width = `${Math.min(100, (typed / total) * 100)}%`;
       }
+      terminalTimer = window.setTimeout(step, charIndex === 0 ? 52 : 6);
     };
 
-    reveal();
+    step();
   }
 
-  function closeTerminal(instant = false) {
-    hideChatLaptop();
-
-    if (!terminal || terminal.hidden) return;
-
-    terminalRun += 1;
-    window.clearTimeout(terminalCloseTimer);
-    if (terminalCleanup) {
-      terminalCleanup();
-      terminalCleanup = null;
+  function openTerminalSecret() {
+    if (!terminal) return;
+    terminalToken += 1;
+    if (terminalTimer) window.clearTimeout(terminalTimer);
+    if (stopTerminalMatrix) {
+      stopTerminalMatrix();
+      stopTerminalMatrix = null;
     }
-    if (chatHead) chatHead.classList.remove("is-terminal-open");
-
-    const finish = () => {
-      if (terminal.classList.contains("is-closing")) {
-        terminal.hidden = true;
-        terminal.className = "avatar-terminal";
-        if (terminalOutput) terminalOutput.textContent = "";
-        if (terminalCanvas) terminalCanvas.hidden = true;
-        if (terminalProgress) terminalProgress.hidden = true;
-      }
-    };
-
-    if (instant || root.classList.contains("reduce-motion")) {
-      terminal.hidden = true;
-      terminal.className = "avatar-terminal";
-      if (terminalOutput) terminalOutput.textContent = "";
+    terminal.hidden = false;
+    if (terminalTitle) terminalTitle.textContent = "aluno@unifecaf:~$";
+    if (terminalProgress) {
+      terminalProgress.hidden = false;
+      const bar = terminalProgress.querySelector("span");
+      if (bar) bar.style.width = "0%";
+    }
+    if (isReduced()) {
+      if (terminalOutput) terminalOutput.textContent = terminalLines.join("\n");
+      if (terminalCanvas) terminalCanvas.hidden = true;
+      if (terminalProgress) terminalProgress.hidden = true;
+      if (terminalClose) terminalClose.focus({ preventScroll: true });
       return;
     }
-
-    terminal.classList.remove("is-open");
-    terminal.classList.add("is-closing");
-    window.setTimeout(finish, 360);
+    if (terminalOutput) terminalOutput.textContent = "";
+    if (terminalCanvas) {
+      terminalCanvas.hidden = false;
+      stopTerminalMatrix = startMatrix(terminalCanvas, { fontSize: 10, speed: 48 });
+    }
+    typeTerminal(terminalLines, terminalToken);
+    if (terminalClose) terminalClose.focus({ preventScroll: true });
   }
 
-  function openTerminal(command, rawText) {
-    if (!terminal || !terminalTitle || !terminalOutput || !command) return;
-
-    const runId = terminalRun + 1;
-    terminalRun = runId;
-    window.clearTimeout(terminalCloseTimer);
-    if (terminalCleanup) {
-      terminalCleanup();
-      terminalCleanup = null;
+  function hideLaptopBoot() {
+    if (laptopTimerA) window.clearTimeout(laptopTimerA);
+    if (laptopTimerB) window.clearTimeout(laptopTimerB);
+    laptopTimerA = 0;
+    laptopTimerB = 0;
+    if (stopLaptopMatrix) {
+      stopLaptopMatrix();
+      stopLaptopMatrix = null;
     }
-
-    terminal.hidden = false;
-    terminal.className =
-      "avatar-terminal is-tone-" + (command.tone || "matrix") +
-      (command.mode === "matrix" ? " is-matrix" : "") +
-      (command.mode === "train" ? " is-train" : "");
-    void terminal.offsetWidth;
-    terminal.classList.add("is-open");
-
-    terminalTitle.textContent = command.title || "aluno@techmundo:~$";
-    terminalOutput.textContent = "";
-    terminalOutput.hidden = command.mode === "matrix";
-    if (terminalCanvas) terminalCanvas.hidden = command.mode !== "matrix";
-    if (terminalProgress) terminalProgress.hidden = command.mode !== "progress";
-    if (terminalProgressBar) terminalProgressBar.style.width = "0%";
-    if (chatHead) chatHead.classList.add("is-terminal-open");
-
-    const reduced = root.classList.contains("reduce-motion") || motionQuery.matches;
-    const args = getTerminalArgument(rawText, command.triggers);
-    const lines =
-      command.lines && command.mode !== "matrix" && command.mode !== "train"
-        ? command.lines({ isFernando: activePersona === "fernando", args }) || []
-        : [];
-
-    showChatLaptop(command, lines);
-
-    if (command.mode === "matrix") {
-      window.requestAnimationFrame(() => {
-        if (runId !== terminalRun || !terminalCanvas) return;
-        terminalCleanup = startMatrixRain(terminalCanvas, { reduced });
-      });
-    } else if (command.mode === "train") {
-      terminalOutput.textContent = terminalTrain;
-    } else {
-      renderTerminalLines(lines, runId, reduced, command.mode === "progress");
-    }
-
-    terminalCloseTimer = window.setTimeout(() => closeTerminal(), command.duration || 14000);
-  }
-
-  if (terminalClose) {
-    terminalClose.addEventListener("click", () => closeTerminal());
-  }
-
-  function buildReply(rawText, personaKey) {
-    const text = normalizeText(rawText);
-    const has = (...words) => words.some((word) => text.includes(word));
-    const isFernando = personaKey === "fernando";
-    const terminalCommand = detectTerminalCommand(rawText);
-
-    if (terminalCommand) {
-      return terminalCommandReply(terminalCommand, isFernando);
-    }
-
-    if (/^(oi|ola|opa|eai|e ai|bom dia|boa tarde|boa noite|hey|hi)\b/.test(text) && text.length < 24) {
-      return isFernando
-        ? "Olá! Que bom te ver por aqui. 😄 Pode perguntar sobre carreira, estudos ou qualquer curiosidade — eu adoro um bom desafio!"
-        : "Oi! 👋 Pode perguntar qualquer coisa: cursos, ciência, contas, curiosidades… Eu adoro um desafio!";
-    }
-
-    const mathAnswer = trySolveMath(rawText);
-    if (mathAnswer) return mathAnswer;
-
-    if (has("que dia e hoje", "data de hoje", "hoje e que dia", "qual e a data de hoje")) {
-      const today = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date());
-      return "Hoje é " + today + ". 📅 Se quiser, posso te contar uma curiosidade sobre a data ou ajudar com outra pergunta!";
-    }
-
-    if (has("que horas", "hora agora", "horas agora", "que hora e")) {
-      const now = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-      return "São " + now + " aqui no meu relógio de robô. ⏰ O tempo voa quando a gente está aprendendo algo legal!";
-    }
-
-    if (has("o que e html", "o que e css", "o que e python", "como funciona a internet", "o que e internet", "o que e a internet")) {
-      const definition = findKnowledge(text);
-      if (definition) return definition.answer;
-    }
-
-    if (has("quem e voce", "seu nome", "qual seu nome", "voce e um robo", "voce e uma ia")) {
-      return isFernando
-        ? "Sou o Fernando Padova, professor de tecnologia e parceiro UniFecaf. Este avatar em pixel art é uma homenagem especial. 😄 Posso ajudar com carreira, estudos e qualquer curiosidade que você tiver."
-        : "Eu sou a Lyra, a robôzinha de pixel art e IA fictícia da TechMundo. 🤖 Fui criada para conversar com os alunos sobre cursos, games, robótica e o mundo todo — e adoro uma piada. Pode perguntar qualquer coisa!";
-    }
-
-    if (has("unifecaf", "fernando", "padova")) {
-      return isFernando
-        ? "A UniFecaf é a instituição parceira que aparece na minha camisa. 💙 Aqui no site ela é usada como referência fictícia de estudo e carreira. Se quiser, posso te dar dicas de como começar em TI!"
-        : "O Fernando Padova é nosso professor convidado e parceiro UniFecaf. 🎓 Você pode conversar com ele na aba Avatares! Ele entende bastante de carreira em TI.";
-    }
-
-    if (has("carreira", "trabalhar em ti", "mercado de trabalho", "faculdade", "profissao", "profissional")) {
-      return isFernando
-        ? "Minha dica para começar em TI: 1) escolha uma trilha e pratique toda semana; 2) crie projetos pequenos; 3) estude lógica e inglês aos poucos; 4) monte um portfólio. 💼\nNa Teen Dev trabalhamos exatamente isso. Qual área te chama mais: games, sites ou dados?"
-        : "Boa! Para entrar em TI, o caminho é prática + projetos: escolha uma trilha, crie coisas pequenas e monte um portfólio. 🚀 A Teen Dev é perfeita para quem tem 14 a 17 anos. Se quiser, posso indicar um curso pela sua idade!";
-    }
-
-    if (has("piada", "engracad", "humor", "me faz rir", "conta algo")) {
-      return jokes[Math.floor(Math.random() * jokes.length)];
-    }
-
-    if (has("preco", "valor", "mensalidade", "quanto custa", "quanto e", "pagamento", "desconto")) {
-      return "Os valores são fictícios neste site de demonstração. 😄 Mas a equipe da TechMundo explica certinho pelo WhatsApp (11) 99999-0000. A primeira aula experimental é gratuita!";
-    }
-
-    if (has("endereco", "onde fica", "onde voces", "localizacao", "horario", "funcionamento")) {
-      return "Estamos na Rua das Descobertas, 123 — Centro, São Paulo/SP. 📍\nAtendemos de segunda a sexta, das 9h às 20h, e sábado das 9h às 13h. A aula experimental gratuita dura cerca de 1 hora.";
-    }
-
-    if (has("whatsapp", "telefone", "contato", "email", "e-mail", "falar com voces")) {
-      return "Você fala com a equipe da TechMundo pelo WhatsApp (11) 99999-0000 ou pelo e-mail oi@techmundo.com.br. 📱\nTambém pode preencher o formulário de matrícula aqui na página. A primeira aula experimental é gratuita!";
-    }
-
-    if (has("matricula", "matricular", "aula experimental", "aula gratis", "inscrever", "agendar")) {
-      return "Boa! Você pode agendar a aula experimental gratuita no formulário da página (seção Matrícula) ou chamar no WhatsApp (11) 99999-0000. 📅\nA equipe responde em até 1 dia útil. Quer que eu te indique uma trilha antes?";
-    }
-
-    const ageMatch = text.match(/\b(\d{1,2})\s*anos?\b/);
-    if (ageMatch) {
-      return recommendByAge(Number(ageMatch[1]));
-    }
-
-    if (has("robotica", "robo", "circuito", "sensor", "maker")) {
-      return "Na Robótica & Maker (8 a 13 anos), a gente monta circuitos, usa sensores e programa robôs com blocos de código. 🤖\nÉ mão na massa de verdade, com um desafio novo a cada aula!";
-    }
-
-    if (has("futebol", "copa do mundo", "esporte")) {
-      const sportFact = findKnowledge(text);
-      if (sportFact) return sportFact.answer;
-    }
-
-    if (has("jogo", "games", "game", "scratch", "personagem")) {
-      return "Se você quer criar jogos, a trilha é a Code Kids (10 a 14 anos): a gente monta jogos no Scratch, cria personagens e depois dá os primeiros passos em HTML e CSS. 🎮\nDá para começar sem saber nada!";
-    }
-
-    if (has("design", "canva", "video", "fotografia", "tirar foto", "tirar fotos", "edicao de fotos", "arte digital", "artes", "criatividade", "edicao de video")) {
-      return "A trilha Design & IA (12+) mistura Canva, identidade visual, edição de vídeo e IA criativa com responsabilidade. 🎨\nÉ perfeita para quem gosta de criar conteúdo e deixar tudo com a sua cara.";
-    }
-
-    if (has("inteligencia artificial", " ia ", "chatgpt", "generativa")) {
-      return "Na Design & IA, a gente usa inteligência artificial como ferramenta criativa: ideias, imagens e vídeos — sempre com responsabilidade e sem copiar o trabalho dos outros. ✨\nQuer saber mais sobre a trilha?";
-    }
-
-    if (has("python", "programacao", "programar", "codigo", "html", "css", "site", "desenvolver")) {
-      return "Para programar, a trilha depende da idade:\n• Tech Kids (6–9): lógica e jogos em blocos\n• Code Kids (10–14): Scratch, HTML e CSS\n• Teen Dev (14–17): Python do zero ao portfólio\nTodos começam do zero, sem pressão. 💻";
-    }
-
-    if (has("excel", "word", "powerpoint", "informatica", "adulto", "melhor idade", "aprender a usar o computador", "aula de computador")) {
-      return "A Informática Essencial é para 18+ e melhor idade: Windows, organização de arquivos, Word, Excel, PowerPoint, internet segura e currículo. 💻\nA gente começa do zero, sem vergonha de perguntar — cada um no seu ritmo.";
-    }
-
-    if (has("curso", "trilha", "qual curso", "o que voces ensinam", "opcoes")) {
-      return "Temos 6 trilhas:\n• Tech Kids (6–9) — lógica e robótica com sucata\n• Code Kids (10–14) — jogos e sites\n• Robótica & Maker (8–13) — circuitos e robôs\n• Teen Dev (14–17) — Python e portfólio\n• Design & IA (12+) — Canva, vídeo e IA\n• Informática Essencial (18+) — do zero ao Excel\nQual combina mais com você?";
-    }
-
-    const fact = findKnowledge(text);
-    if (fact) return fact.answer;
-
-    if (has("idade", "anos", "quantos anos", "faixa etaria")) {
-      return "As idades das trilhas: Tech Kids 6–9, Code Kids 10–14, Robótica 8–13, Teen Dev 14–17, Design & IA 12+ e Informática Essencial 18+ (melhor idade incluída!). 🎓\nMe conta a idade que eu sugiro uma trilha.";
-    }
-
-    if (has("quiz", "superpoder", "zona kids", "brincadeira")) {
-      return "Tem um quiz rapidinho na Zona Kids chamado “Qual é o seu superpoder tech?”. 🎮\nSão só 3 perguntas e o resultado já sugere uma trilha. Vai lá testar e depois me conta!";
-    }
-
-    if (has("tema", "escuro", "claro", "configuracao", "configuracoes")) {
-      return "Você troca o tema claro/escuro no botão de configurações — aquelas engrenagenzinhas no topo da página. ⚙️\nA escolha fica salva neste navegador. Também dá para reduzir as animações por lá!";
-    }
-
-    if (has("obrigado", "obrigada", "valeu", "vlw", "brigado")) {
-      return "De nada! 💜 Se quiser, posso ajudar com mais alguma coisa ou te mostrar as trilhas da TechMundo.";
-    }
-
-    if (has("tchau", "ate mais", "ate logo", "falou")) {
-      return "Até mais! 👋 Volte sempre que quiser conversar sobre tecnologia. A TechMundo está aqui para isso!";
-    }
-
-    return buildAnyAnswer(rawText, isFernando);
-  }
-
-  function scrollChat() {
-    if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
-  }
-
-  function createMessageElement(entry) {
-    const message = document.createElement("div");
-    message.className = "chat-msg is-" + entry.from;
-
-    if (entry.from === "ai") {
-      const avatar = document.createElement("img");
-      avatar.className = "chat-msg-avatar";
-      avatar.src = personas[activePersona].image;
-      avatar.alt = "";
-      message.append(avatar);
-    }
-
-    const body = document.createElement("div");
-    body.className = "chat-msg-body";
-
-    if (entry.from === "ai") {
-      const name = document.createElement("span");
-      name.className = "chat-msg-name";
-      name.textContent = personas[activePersona].name;
-      body.append(name);
-    }
-
-    const bubble = document.createElement("div");
-    bubble.className = "chat-bubble";
-    bubble.textContent = entry.text;
-    body.append(bubble);
-    message.append(body);
-
-    return message;
-  }
-
-  function appendMessage(entry) {
-    if (!chatLog) return;
-    chatLog.append(createMessageElement(entry));
-    scrollChat();
-  }
-
-  function renderTranscript() {
-    if (!chatLog) return;
-    chatLog.replaceChildren();
-    transcripts[activePersona].forEach((entry) => {
-      chatLog.append(createMessageElement(entry));
-    });
-    scrollChat();
-  }
-
-  function renderSuggestions() {
-    if (!chatSuggestions) return;
-    chatSuggestions.replaceChildren();
-
-    personas[activePersona].suggestions.forEach((suggestion) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chat-chip";
-      button.textContent = suggestion;
-      button.addEventListener("click", () => sendMessage(suggestion));
-      chatSuggestions.append(button);
-    });
-  }
-
-  function updateTypingUI() {
-    if (!chatTyping) return;
-    const busy = pendingReplies[activePersona];
-    chatTyping.hidden = !busy;
-    if (chatTypingLabel) chatTypingLabel.textContent = personas[activePersona].typing;
-    if (chatSend) chatSend.disabled = busy;
-  }
-
-  function updateAvatarCards() {
-    avatarCards.forEach((card) => {
-      const selected = card.dataset.avatar === activePersona;
-      card.classList.toggle("is-active", selected);
-
-      const button = card.querySelector(".avatar-pick");
-      if (button) button.setAttribute("aria-pressed", String(selected));
-    });
-  }
-
-  function setPersona(key, { focusChat = false } = {}) {
-    if (!personas[key]) return;
-
-    if (key !== activePersona) closeTerminal(true);
-
-    activePersona = key;
-    const persona = personas[key];
-
-    if (chatPersonaName) chatPersonaName.textContent = persona.name;
-    if (chatPersonaRole) chatPersonaRole.textContent = persona.role;
-    if (chatPersonaAvatar) chatPersonaAvatar.src = persona.image;
-    if (chatStageAvatar) {
-      chatStageAvatar.src = persona.image;
-      chatStageAvatar.alt = "";
-    }
-    if (chatStageName) chatStageName.textContent = persona.name;
-    if (chatStage) chatStage.setAttribute("aria-label", "Avatar de " + persona.name);
-    if (chatInputLabel) chatInputLabel.textContent = "Escreva sua mensagem para " + persona.name;
-    if (chatTypingLabel) chatTypingLabel.textContent = persona.typing;
-    if (chatLog) chatLog.setAttribute("aria-label", "Conversa com " + persona.name);
-
-    if (!transcripts[key].length) {
-      transcripts[key].push({ from: "ai", text: persona.greeting });
-    }
-
-    renderTranscript();
-    renderSuggestions();
-    updateAvatarCards();
-    updateTypingUI();
-
-    if (focusChat && chatInput) {
-      chatInput.focus({ preventScroll: true });
+    if (chatLaptop) chatLaptop.hidden = true;
+    if (chatStage) chatStage.classList.remove("laptop-open");
+    if (chatLaptopRain) {
+      chatLaptopRain.hidden = true;
+      chatLaptopRain.innerHTML = "";
     }
   }
 
-  function showTab(name, { focusTab = false } = {}) {
-    botTabs.forEach((tab) => {
-      const selected = tab.getAttribute("aria-controls") === "panel-" + name;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      if (selected && focusTab) tab.focus();
-    });
-
-    botPanels.forEach((panel) => {
-      panel.hidden = panel.id !== "panel-" + name;
-    });
+  function closeTerminalSecret() {
+    terminalToken += 1;
+    if (terminalTimer) window.clearTimeout(terminalTimer);
+    if (stopTerminalMatrix) {
+      stopTerminalMatrix();
+      stopTerminalMatrix = null;
+    }
+    if (terminalCanvas) terminalCanvas.hidden = true;
+    if (terminal) terminal.hidden = true;
+    hideLaptopBoot();
   }
 
-  function sendMessage(rawText) {
-    if (!chatInput || !chatLog) return false;
+  function runSecretBoot() {
+    if (!terminal || !terminal.hidden) return;
+    if (!chatLaptop || !chatStage || isReduced()) {
+      openTerminalSecret();
+      return;
+    }
+    hideLaptopBoot();
+    chatLaptop.hidden = false;
+    chatStage.classList.add("laptop-open");
+    if (chatLaptopLabel) chatLaptopLabel.textContent = "boot --secret";
+    if (chatLaptopOutput) {
+      chatLaptopOutput.textContent = "$ lyra --secret\n> abrindo canal seguro...\n> conectando ao polo...\n";
+    }
+    if (chatLaptopRain) {
+      chatLaptopRain.hidden = false;
+      chatLaptopRain.innerHTML = "";
+      const canvas = document.createElement("canvas");
+      chatLaptopRain.appendChild(canvas);
+      stopLaptopMatrix = startMatrix(canvas, { fontSize: 9, speed: 42, color: "#7df0a0" });
+    }
+    laptopTimerA = window.setTimeout(() => {
+      if (chatLaptopOutput) chatLaptopOutput.textContent += "> ok\n";
+    }, 480);
+    laptopTimerB = window.setTimeout(() => {
+      hideLaptopBoot();
+      openTerminalSecret();
+    }, 900);
+  }
 
-    const text = String(rawText || "").trim().slice(0, 240);
-    if (!text || pendingReplies[activePersona]) return false;
+  if (terminalClose) terminalClose.addEventListener("click", closeTerminalSecret);
 
-    const key = activePersona;
-    const entry = { from: "user", text };
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && terminal && !terminal.hidden) closeTerminalSecret();
+  });
 
-    transcripts[key].push(entry);
-    appendMessage(entry);
-    chatInput.value = "";
+  /* ---------- formulário de interesse ---------- */
+  const signupForm = $("#form-matricula");
+  const signupSuccess = $("#form-success");
+  const signupSuccessTitle = $("#success-title");
+  const signupSuccessText = $("#success-text");
+  const signupSuccessLink = $("#success-link");
+  const signupAgain = $("#form-again");
+  const formFields = {
+    nome: $("#nome"),
+    whatsapp: $("#whatsapp"),
+    curso: $("#curso"),
+    modalidade: $("#modalidade"),
+    consent: $("#consent")
+  };
+  const formMessage = $("#mensagem");
 
-    const terminalCommand = detectTerminalCommand(text);
-    if (terminalCommand) openTerminal(terminalCommand, text);
+  function formatPhone(value) {
+    const digits = (value || "").replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 2) return digits ? `(${digits}` : "";
+    if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+    if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
 
-    pendingReplies[key] = true;
-    updateTypingUI();
+  function setFormError(input, message) {
+    if (!input) return;
+    const error = document.getElementById(`erro-${input.id}`);
+    if (error) error.textContent = message;
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+    const field = input.closest(".field");
+    if (field) field.classList.toggle("has-error", Boolean(message));
+  }
 
-    const delay = 650 + Math.min(text.length * 12, 850);
+  function clearFormErrors() {
+    Object.values(formFields).forEach((input) => setFormError(input, ""));
+  }
 
-    window.setTimeout(() => {
-      const reply = buildReply(text, key);
-      transcripts[key].push({ from: "ai", text: reply });
-      pendingReplies[key] = false;
+  function validateForm() {
+    clearFormErrors();
+    const first = [];
+    const name = formFields.nome ? formFields.nome.value.trim() : "";
+    const phoneDigits = formFields.whatsapp ? formFields.whatsapp.value.replace(/\D/g, "") : "";
 
-      if (key === activePersona) {
-        appendMessage({ from: "ai", text: reply });
-        updateTypingUI();
-      }
-    }, delay);
+    if (name.length < 2) {
+      setFormError(formFields.nome, "Digite seu nome.");
+      first.push(formFields.nome);
+    }
+    if (!phoneDigits) {
+      setFormError(formFields.whatsapp, "Informe seu WhatsApp.");
+      first.push(formFields.whatsapp);
+    } else if (!/^[1-9]{2}9?\d{8}$/.test(phoneDigits)) {
+      setFormError(formFields.whatsapp, "Digite um número válido com DDD.");
+      first.push(formFields.whatsapp);
+    }
+    if (formFields.curso && !formFields.curso.value) {
+      setFormError(formFields.curso, "Escolha um curso de interesse.");
+      first.push(formFields.curso);
+    }
+    if (formFields.modalidade && !formFields.modalidade.value) {
+      setFormError(formFields.modalidade, "Escolha a modalidade.");
+      first.push(formFields.modalidade);
+    }
+    if (formFields.consent && !formFields.consent.checked) {
+      setFormError(formFields.consent, "Confirme o contato pelo WhatsApp.");
+      first.push(formFields.consent);
+    }
 
+    const target = first.find(Boolean);
+    if (target) {
+      target.focus({ preventScroll: false });
+      return false;
+    }
     return true;
   }
 
-  if (botsSection) {
-    botTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const name = (tab.getAttribute("aria-controls") || "").replace("panel-", "");
-        if (name) showTab(name);
-      });
-
-      tab.addEventListener("keydown", (event) => {
-        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-        if (!keys.includes(event.key)) return;
-
-        event.preventDefault();
-        const index = botTabs.indexOf(tab);
-        let nextIndex = index;
-
-        if (event.key === "ArrowRight") nextIndex = (index + 1) % botTabs.length;
-        if (event.key === "ArrowLeft") nextIndex = (index - 1 + botTabs.length) % botTabs.length;
-        if (event.key === "Home") nextIndex = 0;
-        if (event.key === "End") nextIndex = botTabs.length - 1;
-
-        const nextTab = botTabs[nextIndex];
-        nextTab.focus();
-        nextTab.click();
-      });
+  if (formFields.whatsapp) {
+    formFields.whatsapp.addEventListener("input", () => {
+      formFields.whatsapp.value = formatPhone(formFields.whatsapp.value);
+      if (formFields.whatsapp.getAttribute("aria-invalid") === "true") setFormError(formFields.whatsapp, "");
     });
-
-    avatarButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const key = button.dataset.persona;
-        if (!key || !personas[key]) return;
-        setPersona(key);
-        showTab("chat");
-        if (chatInput) chatInput.focus({ preventScroll: true });
-      });
-    });
-
-    chatSecretChips.forEach((button) => {
-      button.addEventListener("click", () => {
-        const command = button.dataset.command || button.textContent;
-        showTab("chat");
-        sendMessage(command);
-      });
-    });
-
-    avatarCards.forEach((card) => {
-      card.addEventListener("click", (event) => {
-        if (event.target.closest("button")) return;
-        const button = card.querySelector(".avatar-pick");
-        if (button) button.click();
-      });
-    });
-
-    chatForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      sendMessage(chatInput.value);
-    });
-
-    setPersona("lyra");
   }
 
-  /* =========================================================
-     Ano atual no rodapé
-     ========================================================= */
+  Object.values(formFields).forEach((input) => {
+    if (!input) return;
+    input.addEventListener("input", () => {
+      if (input.getAttribute("aria-invalid") === "true") setFormError(input, "");
+    });
+    input.addEventListener("change", () => {
+      if (input.getAttribute("aria-invalid") === "true") setFormError(input, "");
+    });
+  });
 
-  const year = $("#ano");
-  if (year) year.textContent = new Date().getFullYear();
+  if (signupForm) {
+    signupForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!validateForm()) {
+        showToast("Confira os campos destacados. 🙂");
+        return;
+      }
+
+      const name = formFields.nome.value.trim();
+      const phone = formatPhone(formFields.whatsapp.value);
+      const course = formFields.curso.value;
+      const modality = formFields.modalidade.value;
+      const note = formMessage ? formMessage.value.trim() : "";
+      const lines = [
+        "Olá! Vim pelo site da UniFECAF Sorriso e quero falar sobre minha matrícula.",
+        "",
+        `*Nome:* ${name}`,
+        `*WhatsApp:* ${phone}`,
+        `*Curso:* ${course}`,
+        `*Modalidade:* ${modality}`
+      ];
+      if (note) lines.push(`*Mensagem:* ${note}`);
+      lines.push("", "Pode me ajudar com os próximos passos?");
+      const url = `https://wa.me/5566996600355?text=${encodeURIComponent(lines.join("\n"))}`;
+
+      let popup = null;
+      try {
+        popup = window.open(url, "_blank");
+        if (popup) popup.opener = null;
+      } catch (error) {
+        popup = null;
+      }
+
+      if (signupSuccessLink) signupSuccessLink.href = url;
+      if (signupSuccessText) {
+        signupSuccessText.textContent = popup
+          ? "Abrimos o WhatsApp do polo com a sua mensagem. Continue a conversa por lá."
+          : "Seu navegador bloqueou a abertura automática. Use o botão abaixo para continuar no WhatsApp do polo.";
+      }
+      if (signupForm) signupForm.hidden = true;
+      if (signupSuccess) signupSuccess.hidden = false;
+      if (signupSuccessTitle) signupSuccessTitle.focus({ preventScroll: true });
+      showToast(popup ? "Abrindo o WhatsApp do polo..." : "Use o botão para continuar no WhatsApp.");
+    });
+  }
+
+  if (signupAgain) {
+    signupAgain.addEventListener("click", () => {
+      if (signupForm) {
+        signupForm.reset();
+        signupForm.hidden = false;
+      }
+      clearFormErrors();
+      if (signupSuccess) signupSuccess.hidden = true;
+      window.setTimeout(() => {
+        if (formFields.nome) formFields.nome.focus({ preventScroll: true });
+      }, 40);
+    });
+  }
 })();
