@@ -29,8 +29,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/main.js?v=3" defer></script>
 </head>
 <body>
 
@@ -455,7 +455,35 @@
                 </div>
               </div>
 
-              <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Lyra"></div>
+              <div class="chat-conversation">
+                <aside class="chat-stage" id="chat-stage" aria-label="Avatar de Lyra">
+                  <span class="chat-stage-spark chat-stage-spark-1" aria-hidden="true">01</span>
+                  <span class="chat-stage-spark chat-stage-spark-2" aria-hidden="true">{ }</span>
+                  <span class="chat-stage-spark chat-stage-spark-3" aria-hidden="true">&lt;/&gt;</span>
+                  <div class="chat-stage-scene">
+                    <div class="chat-stage-character">
+                      <img class="chat-stage-avatar" id="chat-stage-avatar" src="assets/lyra-pixel.svg" alt="" width="128" height="128">
+                    </div>
+                    <div class="chat-laptop" id="chat-laptop" aria-hidden="true" hidden>
+                      <div class="chat-laptop-3d">
+                        <div class="chat-laptop-screen">
+                          <div class="chat-laptop-bar" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                            <b id="chat-laptop-label">cmatrix</b>
+                          </div>
+                          <div class="chat-laptop-rain" id="chat-laptop-rain" hidden></div>
+                          <pre class="chat-laptop-output" id="chat-laptop-output"></pre>
+                        </div>
+                        <div class="chat-laptop-base"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="chat-stage-name" id="chat-stage-name">Lyra</span>
+                  <span class="chat-stage-status"><i aria-hidden="true"></i> <span id="chat-stage-status-text">online</span></span>
+                </aside>
+
+                <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Lyra"></div>
+              </div>
 
               <div class="chat-typing" id="chat-typing" hidden>
                 <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>

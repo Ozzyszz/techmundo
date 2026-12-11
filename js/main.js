@@ -659,6 +659,14 @@
   const chatPersonaRole = $("#chat-persona-role");
   const chatPersonaAvatar = $("#chat-persona-avatar");
   const chatHead = $(".chat-head");
+  const chatStage = $("#chat-stage");
+  const chatStageAvatar = $("#chat-stage-avatar");
+  const chatStageName = $("#chat-stage-name");
+  const chatStageStatusText = $("#chat-stage-status-text");
+  const chatLaptop = $("#chat-laptop");
+  const chatLaptopLabel = $("#chat-laptop-label");
+  const chatLaptopOutput = $("#chat-laptop-output");
+  const chatLaptopRain = $("#chat-laptop-rain");
   const chatInputLabel = chatForm ? chatForm.querySelector("label") : null;
   const avatarCards = $$(".avatar-card[data-avatar]");
   const avatarButtons = $$(".avatar-pick");
@@ -2144,13 +2152,117 @@
     return command.reply ? command.reply(isFernando) : terminalFallbackReply;
   }
 
-  function startMatrixRain(canvas) {
+  function fillLaptopRain(container) {
+    if (!container) return;
+    const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF";
+    const columns = 11;
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < columns; i += 1) {
+      const column = document.createElement("span");
+      const length = 8 + Math.floor(Math.random() * 8);
+      let text = "";
+
+      for (let row = 0; row < length; row += 1) {
+        text += chars[Math.floor(Math.random() * chars.length)];
+        if (row < length - 1) text += "\n";
+      }
+
+      column.setAttribute("aria-hidden", "true");
+      column.style.left = (i / columns) * 100 + Math.random() * 2 + "%";
+      column.style.animationDuration = (2.2 + Math.random() * 1.9).toFixed(2) + "s";
+      column.style.animationDelay = "-" + (Math.random() * 4.2).toFixed(2) + "s";
+      column.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      column.textContent = text;
+      fragment.append(column);
+    }
+
+    container.replaceChildren(fragment);
+  }
+
+  function truncateTerminalLine(line, maxLength) {
+    const clean = String(line).replace(/\s+$/, "");
+    // As linhas longas do terminal costumam ter arte à esquerda e a
+    // informação útil à direita (IP, usuário, versão). No laptop, que é
+    // pequeno, mantemos o final da linha em vez de cortar o dado principal.
+    return clean.length > maxLength ? "…" + clean.slice(-(maxLength - 1)) : clean;
+  }
+
+  function buildLaptopPreview(command, lines) {
+    if (command.mode === "train") {
+      return ["     ==== sl ====", "  ___|___|___|___", "   (O)      (O)"].join("\n");
+    }
+
+    const header = "$ " + (command.triggers?.[0] || "comando");
+    const body = (lines || [])
+      .filter((line) => String(line).trim())
+      .slice(0, 5)
+      .map((line) => truncateTerminalLine(line, 32));
+
+    if (!body.length) body.push(truncateTerminalLine(command.title || "comando executado", 32));
+
+    return [header, ...body].join("\n");
+  }
+
+  function showChatLaptop(command, lines) {
+    if (!chatLaptop) return;
+
+    chatLaptop.hidden = false;
+
+    if (chatStage) {
+      chatStage.classList.add("is-terminal-open");
+      chatStage.dataset.tone = command.tone || "matrix";
+    }
+
+    if (chatLaptopLabel) {
+      chatLaptopLabel.textContent = "$ " + (command.triggers?.[0] || "cmd");
+    }
+
+    const isMatrix = command.mode === "matrix";
+
+    if (chatLaptopRain) {
+      chatLaptopRain.hidden = !isMatrix;
+      if (isMatrix) fillLaptopRain(chatLaptopRain);
+    }
+
+    if (chatLaptopOutput) {
+      chatLaptopOutput.hidden = isMatrix;
+      chatLaptopOutput.textContent = isMatrix ? "" : buildLaptopPreview(command, lines);
+    }
+
+    if (chatStageStatusText) chatStageStatusText.textContent = "terminal ativo";
+  }
+
+  function hideChatLaptop() {
+    if (chatLaptop) chatLaptop.hidden = true;
+
+    if (chatStage) {
+      chatStage.classList.remove("is-terminal-open");
+      chatStage.removeAttribute("data-tone");
+    }
+
+    if (chatLaptopRain) {
+      chatLaptopRain.hidden = true;
+      chatLaptopRain.replaceChildren();
+    }
+
+    if (chatLaptopOutput) {
+      chatLaptopOutput.hidden = true;
+      chatLaptopOutput.textContent = "";
+    }
+
+    if (chatLaptopLabel) chatLaptopLabel.textContent = "$ cmatrix";
+    if (chatStageStatusText) chatStageStatusText.textContent = "online";
+  }
+
+  function startMatrixRain(canvas, { reduced = false } = {}) {
     if (!canvas) return null;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
     const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF";
     const fontSize = 13;
+    const frameDelay = reduced ? 120 : 56;
     let width = 0;
     let height = 0;
     let columns = 0;
@@ -2158,23 +2270,12 @@
     let raf = 0;
     let stopped = false;
     let lastFrame = 0;
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      columns = Math.ceil(width / fontSize);
-      drops = Array.from({ length: columns }, () => Math.random() * (height / fontSize));
-      ctx.fillStyle = "#04120b";
-      ctx.fillRect(0, 0, width, height);
-    }
+    let resizeTimer = 0;
+    let observer = null;
 
     function draw() {
-      ctx.fillStyle = "rgba(4, 18, 11, 0.18)";
+      if (stopped || !width || !height) return;
+      ctx.fillStyle = reduced ? "rgba(4, 18, 11, 0.3)" : "rgba(4, 18, 11, 0.18)";
       ctx.fillRect(0, 0, width, height);
       ctx.font = fontSize + "px monospace";
 
@@ -2182,42 +2283,67 @@
         const char = chars[Math.floor(Math.random() * chars.length)];
         const x = i * fontSize;
         const y = drops[i] * fontSize;
-        ctx.fillStyle = Math.random() > 0.975 ? "#d8ffe9" : "#39f28f";
-        ctx.fillText(char, x, y);
-        if (y > height && Math.random() > 0.975) drops[i] = 0;
-        drops[i] += 1;
+
+        if (y > -fontSize) {
+          ctx.fillStyle = !reduced && Math.random() > 0.975 ? "#d8ffe9" : "#39f28f";
+          ctx.fillText(char, x, y);
+        }
+
+        if (y > height && Math.random() > 0.96) drops[i] = 0;
+        drops[i] += reduced ? 0.6 : 1;
       }
+    }
+
+    function resize() {
+      // clientWidth/clientHeight ignoram a animação 3D de abertura, então
+      // o canvas nasce com a resolução certa e não fica esticado/desfocado.
+      const nextWidth = Math.max(1, Math.round(canvas.clientWidth || canvas.parentElement?.clientWidth || 1));
+      const nextHeight = Math.max(1, Math.round(canvas.clientHeight || canvas.parentElement?.clientHeight || 1));
+
+      if (nextWidth === width && nextHeight === height && canvas.width > 1) {
+        return;
+      }
+
+      width = nextWidth;
+      height = nextHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      columns = Math.max(1, Math.ceil(width / fontSize));
+      drops = Array.from({ length: columns }, () => Math.random() * (height / fontSize));
+      ctx.fillStyle = "#04120b";
+      ctx.fillRect(0, 0, width, height);
+      draw();
     }
 
     resize();
+
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(() => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resize, 40);
+      });
+      observer.observe(canvas);
+    }
     window.addEventListener("resize", resize);
 
-    const reduced = root.classList.contains("reduce-motion") || motionQuery.matches;
-    if (reduced) {
-      for (let i = 0; i < columns; i += 1) {
-        ctx.font = fontSize + "px monospace";
-        ctx.fillStyle = i % 7 === 0 ? "#d8ffe9" : "#39f28f";
-        for (let row = 0; row < 3; row += 1) {
-          const char = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(char, i * fontSize, (row + 1) * fontSize * 3);
-        }
+    const loop = (time) => {
+      if (stopped) return;
+      if (!lastFrame || time - lastFrame >= frameDelay) {
+        lastFrame = time;
+        draw();
       }
-    } else {
-      const loop = (time) => {
-        if (stopped) return;
-        if (time - lastFrame > 60) {
-          lastFrame = time;
-          draw();
-        }
-        raf = window.requestAnimationFrame(loop);
-      };
       raf = window.requestAnimationFrame(loop);
-    }
+    };
+    raf = window.requestAnimationFrame(loop);
 
     return () => {
       stopped = true;
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", resize);
+      if (observer) observer.disconnect();
     };
   }
 
@@ -2261,6 +2387,8 @@
   }
 
   function closeTerminal(instant = false) {
+    hideChatLaptop();
+
     if (!terminal || terminal.hidden) return;
 
     terminalRun += 1;
@@ -2322,18 +2450,21 @@
 
     const reduced = root.classList.contains("reduce-motion") || motionQuery.matches;
     const args = getTerminalArgument(rawText, command.triggers);
+    const lines =
+      command.lines && command.mode !== "matrix" && command.mode !== "train"
+        ? command.lines({ isFernando: activePersona === "fernando", args }) || []
+        : [];
+
+    showChatLaptop(command, lines);
 
     if (command.mode === "matrix") {
       window.requestAnimationFrame(() => {
         if (runId !== terminalRun || !terminalCanvas) return;
-        terminalCleanup = startMatrixRain(terminalCanvas);
+        terminalCleanup = startMatrixRain(terminalCanvas, { reduced });
       });
     } else if (command.mode === "train") {
       terminalOutput.textContent = terminalTrain;
     } else {
-      const lines = command.lines
-        ? command.lines({ isFernando: activePersona === "fernando", args }) || []
-        : [];
       renderTerminalLines(lines, runId, reduced, command.mode === "progress");
     }
 
@@ -2573,6 +2704,12 @@
     if (chatPersonaName) chatPersonaName.textContent = persona.name;
     if (chatPersonaRole) chatPersonaRole.textContent = persona.role;
     if (chatPersonaAvatar) chatPersonaAvatar.src = persona.image;
+    if (chatStageAvatar) {
+      chatStageAvatar.src = persona.image;
+      chatStageAvatar.alt = "";
+    }
+    if (chatStageName) chatStageName.textContent = persona.name;
+    if (chatStage) chatStage.setAttribute("aria-label", "Avatar de " + persona.name);
     if (chatInputLabel) chatInputLabel.textContent = "Escreva sua mensagem para " + persona.name;
     if (chatTypingLabel) chatTypingLabel.textContent = persona.typing;
     if (chatLog) chatLog.setAttribute("aria-label", "Conversa com " + persona.name);

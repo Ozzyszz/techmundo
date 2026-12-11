@@ -42,7 +42,8 @@ techmundo/
 - **Bots & avatares**: conversa simulada com a Lyra (IA fictícia) ou com o professor convidado Fernando Padova. Cada persona tem saudação, sugestões e respostas próprias.
 - A IA responde **qualquer pergunta**: cursos, carreira, ciências, história, curiosidades, piadas, data/hora e contas de matemática. Quando o assunto está fora da mini-enciclopédia local, ela devolve uma resposta criativa e útil — sem deixar o aluno sem retorno.
 - Galeria de avatares em pixel art com seleção de persona — o chat troca de nome, avatar e estilo de resposta. O professor Fernando usa óculos retangulares.
-- **Easter eggs de terminal**: comandos como `cmatrix`, `neofetch`, `htop`, `sl`, `cowsay`, `ipconfig`, `notepad`, `calc`, `taskkill`, `rm -rf`, `winget` e vários outros abrem uma janela de terminal animada sobre o avatar, com cores e saídas próprias. Os comandos também são respondidos no chat.
+- **Palco do avatar**: o personagem completo (Lyra ou Fernando) fica na coluna esquerda, ao lado das conversas, com um laptop 3D que gira lentamente ao executar comandos.
+- **Easter eggs de terminal**: são **73 comandos** Linux e Windows — `cmatrix`, `neofetch`, `htop`, `sl`, `cowsay`, `fortune`, `ipconfig`, `tasklist`, `notepad`, `calc`, `chkdsk`, `sfc`, `taskkill`, `rm -rf`, `format`, `winget` e vários outros. Eles abrem uma janela de terminal animada ao lado do avatar, com cores, saídas e animações próprias; o personagem reage e o laptop mostra o comando rodando. A chuva de letras do `cmatrix` aparece no terminal e na tela do laptop. Os comandos também são respondidos no chat.
 - Aba "Avatares" preparada para receber novos personagens ("Seu avatar aqui").
 
 ## Como personalizar
@@ -59,6 +60,8 @@ techmundo/
 | Cálculos, data e hora | `js/main.js` → funções `trySolveMath`, `buildReply` |
 | Comandos e saídas dos terminais secretos | `js/main.js` → constante `terminalCommands` |
 | Estilo do terminal e animação de abertura | `css/styles.css` → bloco `avatar-terminal` |
+| Palco do avatar, laptop 3D e chuva do laptop | `css/styles.css` → bloco `Palco do avatar + laptop do terminal` |
+| Chuva de letras do `cmatrix` | `js/main.js` → funções `startMatrixRain` e `fillLaptopRain` |
 | Avatares em pixel art | `assets/lyra-pixel.svg`, `assets/fernando-pixel.svg` |
 | Cores do tema escuro | `css/styles.css` → bloco `html[data-theme="dark"]` |
 | Ano do rodapé | automático |
